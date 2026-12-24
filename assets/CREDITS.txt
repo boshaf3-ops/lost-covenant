@@ -1,0 +1,38 @@
+العهد المفقود — المصادر والحقوق
+================================
+
+المحتوى: كتب التربية الإسلامية، من الصف الأول إلى السادس.
+لا يُمثَّل النبي ﷺ ولا الصحابة ولا الملائكة في هذه اللعبة.
+
+المحرك
+  three.js r188 — MIT — https://threejs.org  (نص الترخيص داخل ملفات lib)
+
+الحركات
+  Universal Animation Library 1 و 2 — Quaternius — CC0
+  https://quaternius.com/packs/universalanimationlibrary.html
+  https://quaternius.com/packs/universalanimationlibrary2.html
+
+أساس الأجسام والثياب
+  MakeHuman (System Assets) — CC0
+  https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
+
+الحيوانات — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+(عُدّلت المجسمات والألوان، وأضيفت لها هياكل وحركات جديدة)
+  "camel" — omarme37 — https://sketchfab.com/3d-models/camel-44ef2ea4b50a49e395e5e3ebbdc99f98
+  "Rigged Mid Poly Horse" — antemeossa — https://sketchfab.com/3d-models/rigged-mid-poly-horse-fea999c1d8d64eb4a9c2bb1fac1e7d83
+  "cow" — rocket95 — https://sketchfab.com/3d-models/cow-dfa314a5b6bb4ec6b3fdbdc2ab59cbad
+  "Sheep" — hendrikReyneke — https://sketchfab.com/3d-models/sheep-67abff7459f34afca11e3effab62c761
+
+الخامات
+  Poly Haven — CC0 — https://polyhaven.com
+
+الأصوات
+  أصوات الشخصيات: مولّدة بالذكاء الاصطناعي عبر ElevenLabs — https://elevenlabs.io
+  BigSoundBank — Joseph SARDIN — CC0 — https://bigsoundbank.com
+  الأذان: "The Adhan - Muslim Call to Prayer - Aaqib Azeez" (رفعه Atcovi) — CC0 — Wikimedia Commons
+
+الخرائط
+  Natural Earth — ملكية عامة — https://www.naturalearthdata.com
+
+الخطوط — SIL Open Font License 1.1 — https://openfontlicense.org
+  Amiri، Readex Pro، Reem Kufi
