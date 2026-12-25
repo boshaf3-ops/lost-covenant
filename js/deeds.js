@@ -31,9 +31,10 @@ export async function spill(g, p, o = {}) { const K = clock(g, o.sec || 60, o.la
 
 /** ماء السيل: خطوط رغوة تجري مع التيار */
 const foam = () => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#6b563e'; x.fillRect(0, 0, 256, 256); x.lineCap = 'round'; for (let i = 0; i < 300; i++) { const a = R() * 256, b = R() * 256, l = 14 + R() * 60, w = .6 + R() * 2.2, k = (R() - .5) * 16, d = R() < .45; x.strokeStyle = d ? `rgba(48,36,24,${.10 + R() * .22})` : `rgba(214,198,170,${.06 + R() * R() * .55})`; x.lineWidth = d ? w * 2.4 : w; for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { if (a + ox < -20 || a + ox > 276 || b + oy < -80 || b + oy > 336) continue; x.beginPath(); x.moveTo(a + ox, b + oy); x.quadraticCurveTo(a + ox + k, b + oy + l / 2, a + ox + k * .3, b + oy + l); x.stroke(); } } const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(11, 10); t.anisotropy = 4; t.colorSpace = T.SRGBColorSpace; return t; };
+export const wet = fm => std({ map: fm, bumpMap: fm, bumpScale: 2.2, roughness: .36, transparent: true, opacity: .93 });
 /** سيل حول الكعبة: الماء يرتفع مع الوقت، والبطل يقود العالقين إلى مكان مرتفع. L: [{k,x,z,n,s}] */
 export async function flood(g, o) {
-  const { M, W } = g, H = g.H, [sx, sz] = o.safe, geo = new T.PlaneGeometry(128, 160, 40, 52).rotateX(-Math.PI / 2).translate(0, 0, 14), P = geo.attributes.position, N = geo.attributes.normal, fm = foam(), m = new T.Mesh(geo, std({ map: fm, bumpMap: fm, bumpScale: 2.2, roughness: .36, transparent: true, opacity: .93 }));
+  const { M, W } = g, H = g.H, [sx, sz] = o.safe, geo = new T.PlaneGeometry(128, 160, 40, 52).rotateX(-Math.PI / 2).translate(0, 0, 14), P = geo.attributes.position, N = geo.attributes.normal, fm = foam(), m = new T.Mesh(geo, wet(fm));
   m.frustumCulled = false; m.receiveShadow = true; g.E.scene.add(m); g.P.push(m); let d = -.3, sv = 0, wt = 0; const n = o.L.length, Fl = [], lv = z => d - smooth(14, 72, z), K0 = { t: 1, tt: 1 }; let K = K0;
   const D = [['wood', -13, -30], ['basket', 15, -12], ['wood', 21, 6], ['jar', -17, 20], ['wood', 11, 40], ['basket', -12, 58]].map(([k, x, z], i) => ({ m: g.prop(k, x, -3, z, i), x, z, i }));
   const w = g.each(dt => {
