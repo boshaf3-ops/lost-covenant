@@ -1,7 +1,7 @@
 // مهام حيّة داخل القصة: إنقاذ، وعمل، وسباق مع الوقت
 import { T, G, v, clamp, lerp, smooth, damp, std } from './core.js';
 import { S, save } from './save.js'; import { PROPS } from './quest.js';
-import { beat } from './mini.js'; import { coins } from './shop.js';
+import { beat } from './mini.js'; import { coins } from './shop.js'; import { work } from './grow.js';
 import { JOB, CALL, CT, spot, clock, multi, follow, lift, grip, blaze, hadith } from './life.js';
 const R = Math.random, rr = (a, b) => a + R() * (b - a), W4 = 14; let mk = 0;
 Object.assign(PROPS, {
@@ -12,7 +12,7 @@ Object.assign(PROPS, {
   tpost: b => { b.tube([[0, -.25, 0], [0, 1.22, 0]], .036, 7, { lay: W4, tint: '#5a4330' }); b.lathe(0, 1.18, 0, [[.03, 0], [.14, .09], [.16, .20], [.13, .20], [.10, .10], [0, .08]], 12, { lay: 16, tint: '#3a3632' }); }
 });
 /** مكافأة مهمة داخل القصة: دراهم وقيمة تُحفظ في الأرشيف */
-export function paid(g, t, val, q, a = 3, b = 9) { const L = S.life ||= {}; L.val ||= {}; L.n ||= 0; g.title(q > .92 ? 'ممتاز!' : q > .58 ? 'أحسنت!' : 'تمت المهمة', `${t}  •  ${val}`, 3); g.snd.ui('win'); coins(g.M, Math.max(1, Math.round(lerp(a, b, clamp(q)))), t); L.val[val] = (L.val[val] || 0) + 1; L.n++; save(); return q; }
+export function paid(g, t, val, q, a = 3, b = 9) { const L = S.life ||= {}; L.val ||= {}; L.n ||= 0; g.title(q > .92 ? 'ممتاز!' : q > .58 ? 'أحسنت!' : 'تمت المهمة', `${t}  •  ${val}`, 3); g.snd.ui('win'); coins(g.M, Math.max(1, Math.round(lerp(a, b, clamp(q)))), t); work(g.M, t, t); L.val[val] = (L.val[val] || 0) + 1; L.n++; save(); return q; }
 /** عمل أو نداء من أعمال المدينة، داخل القصة. c مواقع بديلة، s كلام بديل، w [شكل، اسم]، p شخص موجود */
 export async function duty(g, k, o = {}) {
   const { M } = g, u = CALL[k], J = { ...(u || JOB[k]), ...o }, c = { ...(CT[M.reg] || {}), rate: .012, ...(o.c || {}) }, rid = g.rid; let q = .5;
@@ -67,8 +67,8 @@ export const torch = (g, x, z) => { const [a, b] = g.freeAt(x, z, .4), y = g.y(a
 export async function needs(g, o) {
   const { M } = g, K = clock(g, o.sec || 120, o.lab || ''), n = o.to.length; let c = 0, bad = 0, bz = 0, have = null, dr = null;
   const up = () => g.obj(o.t, `${have ? `معك: ${have.n}` : 'اسأل، ثم خذ ما يناسب من المخزن'}  •  ${c} / ${n}`), put = () => { if (dr) dr(); dr = have = null; };
-  const F = o.from.map(s => { const [x, z] = g.freeAt(s.x, s.z, .6); g.prop(s.m, x, null, z, R() * 6, s.sc || 1); const e = { s, x, z }; e.i = g.add({ x, z, r: 2, label: `خذ: ${s.n}`, mark: 'nd' + (mk++), nm: s.n, c: '#ffd47a', f: async () => { if (bz) return; bz = 1; put(); await g.act('pick', { x, z }); have = window.BOT ? (o.from.find(q => L.some(a => a.a && !a.d && a.t.k === q.k)) || s) : s; dr = lift(g, have.m, { s: .85, y: -.16 }); bz = 0; up(); } }); return e; });
-  const L = o.to.map(t => { const p = t.p || g.npc(t.w, t.x, t.z, t.ry ?? 0, t.nm, { clip: t.clip || 'Sit_Ground' }), e = { t, p }; e.i = g.add({ p, r: 2.6, hy: 1.9, label: 'اسأله: ماذا تحتاج؟', mark: 'nd' + (mk++), nm: t.nm, c: '#8fe9ff', f: async () => { if (bz || e.d) return; bz = 1; if (!e.a) { e.a = 1; e.i.label = 'أعطه ما يحتاج'; await g.conv(p, [t.s]); if (!have || have.k !== t.k) { bz = 0; return; } } if (!have) g.toast(`${t.nm}: ${t.s}`, '◈'); else if (have.k !== t.k) { bad++; g.snd.ui('bad'); g.toast(`ليس هذا ما يحتاجه ${t.nm}. ${t.s}`, '◈'); } else { e.d = 1; g.del(e.i); M.ui.mark(e.i.mark, null); put(); await g.act('table', p); c++; g.snd.ui('snap', c); if (t.e) t.e(p); await g.conv(p, [t.ty || 'جزاك الله خيرًا!']); } bz = 0; up(); } }); return e; }); up();
+  const F = o.from.map(s => { const [x, z] = g.freeAt(s.x, s.z, .6); g.prop(s.m, x, null, z, R() * 6, s.sc || 1); const e = { s, x, z }; e.i = g.add({ x, z, r: 2, label: `خذ: ${s.n}`, mark: 'nd' + (mk++), nm: s.n, eq: 1, f: async () => { if (bz) return; bz = 1; put(); await g.act('pick', { x, z }); have = window.BOT ? (o.from.find(q => L.some(a => a.a && !a.d && a.t.k === q.k)) || s) : s; dr = lift(g, have.m, { s: .85, y: -.16 }); bz = 0; up(); } }); return e; });
+  const L = o.to.map(t => { const p = t.p || g.npc(t.w, t.x, t.z, t.ry ?? 0, t.nm, { clip: t.clip || 'Sit_Ground' }), e = { t, p }; e.i = g.add({ p, r: 2.6, hy: 1.9, label: 'اسأله: ماذا تحتاج؟', mark: 'nd' + (mk++), nm: t.nm, eq: 1, f: async () => { if (bz || e.d) return; bz = 1; if (!e.a) { e.a = 1; e.i.label = 'أعطه ما يحتاج'; await g.conv(p, [t.s]); if (!have || have.k !== t.k) { bz = 0; return; } } if (!have) g.toast(`${t.nm}: ${t.s}`, '◈'); else if (have.k !== t.k) { bad++; g.snd.ui('bad'); g.toast(`ليس هذا ما يحتاجه ${t.nm}. ${t.s}`, '◈'); } else { e.d = 1; g.del(e.i); M.ui.mark(e.i.mark, null); put(); await g.act('table', p); c++; g.snd.ui('snap', c); if (t.e) t.e(p); await g.conv(p, [t.ty || 'جزاك الله خيرًا!']); } bz = 0; up(); } }); return e; }); up();
   if (g.auto) for (const e of L) { await F.find(q => q.s.k === e.t.k).i.f(); await e.i.f(); } await g.k(g.until(() => c >= n)); put(); for (const s of F) { g.del(s.i); M.ui.mark(s.i.mark, null); } return paid(g, o.nm || o.t, o.v || 'التعاون', clamp(.45 + .75 * K.stop() - bad * .08, 0, 1.1), ...(o.pay || [4, 11]));
 }
 
