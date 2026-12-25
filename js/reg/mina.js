@@ -2,6 +2,7 @@
 import { clamp, smooth, rng } from '../core.js'; import { ridge } from '../ground.js'; import { land, tents, ramp, ledge } from './gen.js'; import { L } from '../build.js';
 const RD = [[210, 6], [150, 2], [90, 8], [30, 0], [-40, 4], [-96, -6], [-128, -34], [-138, -66]];
 export default land({
+  hid: [[-45, 11, .4, 'hay'], [-58, -14, 1.2, 'box'], [-62, 17, -1, 'hay'], [-74, 2, 0, 'bush'], [-73, -10, 0, 'bush'], [-86, 8, 0, 'bush'], [-84, 24, 0, 'bush'], [-98, 14, 0, 'bush'], [-96, 28, 0, 'bush'], [-70, 20, 0, 'bush']],
   id: 'mina', name: 'منى والعقبة', seed: 45, pal: 'hijaz', half: 270, bound: 220, step: 1.7, ring: 170, roads: [RD, [[-96, -6], [-120, 24], [-132, 46]]],
   hx(x, z, y) { const w = 46 + 10 * Math.sin(x * .02), d = Math.abs(z), a = smooth(w, w + 62, d) * smooth(-116, -80, x) ; let h = a * (34 + 40 * ridge(x * .015, z * .015 + 4, 5)); const e = Math.hypot(x + 138, z + 66); const west = smooth(-92, -136, x) * (30 + 26 * ridge(x * .018 + 7, z * .018, 4)); const gully = Math.min(Math.abs((z + 6) - (x + 96) * .87) / 1.3 + (x > -92 || x < -146 ? 40 : 0), e); h = Math.max(h, west * smooth(8, 26, Math.min(gully, e - 6))); const v = Math.hypot(x + 128, z - 44); if (v < 30) h = h * smooth(9, 28, v) + 15 * (1 - smooth(9, 28, v)); h = ramp(x, z, h, [[-78, 26, 0], [-90, 33, 5], [-101, 34, 10]], 3.4); return ledge(x, z, h, -103, 33, 6, 10) + y * .15; },
   build(W, K, F, o) {

@@ -29,10 +29,15 @@
 الأصوات
   أصوات الشخصيات: مولّدة بالذكاء الاصطناعي عبر ElevenLabs — https://elevenlabs.io
   BigSoundBank — Joseph SARDIN — CC0 — https://bigsoundbank.com
+  أصوات دخول الشعار، وبطاقة الاسم: SSE Library (Sunset Editorial / USC School of Cinematic Arts) — CC0 1.0 — Internet Archive
+    https://archive.org/details/SSE_Library_SWOOSHES
+    المجموعات المستعملة: SWOOSHES، FIRE، FIREWORKS، MAGIC، BELLS، DESIGNED، METAL، ROCKS، EXPLOSIONS (قُصّت ومُزجت من جديد)
   الأذان: "The Adhan - Muslim Call to Prayer - Aaqib Azeez" (رفعه Atcovi) — CC0 — Wikimedia Commons
 
 الخرائط
   Natural Earth — ملكية عامة — https://www.naturalearthdata.com
+  خرائط المناطق مرسومة داخل اللعبة. أسماء أحياء مكة من «أخبار مكة» للأزرقي، وأسماء أحياء المدينة من «وفاء الوفاء» للسمهودي (نصوص OpenITI والمكتبة الشاملة).
+  المواضع على الخريطة تقريبية.
 
 الخطوط — SIL Open Font License 1.1 — https://openfontlicense.org
   Amiri، Readex Pro، Reem Kufi

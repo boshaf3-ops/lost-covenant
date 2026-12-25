@@ -68,7 +68,7 @@ export class Phys {
   ins(o, r) { const c = this.c; o.id = this.all.push(o); o.cells = []; for (let i = Math.floor((o.x - r) / c); i <= Math.floor((o.x + r) / c); i++) for (let j = Math.floor((o.z - r) / c); j <= Math.floor((o.z + r) / c); j++) { const k = this.key(i, j); let a = this.m.get(k); if (!a) this.m.set(k, a = []); a.push(o); o.cells.push(k); } return o; }
   box(x, z, hw, hd, ry, y0, y1, o = {}) { return this.ins({ t: 0, x, z, hw, hd, c: Math.cos(ry), s: Math.sin(ry), y0, y1, ...o }, Math.hypot(hw, hd)); }
   cyl(x, z, r, y0, y1, o = {}) { return this.ins({ t: 1, x, z, r, y0, y1, ...o }, r); }
-  del(o) { for (const k of o.cells) { const a = this.m.get(k), i = a.indexOf(o); if (i >= 0) a.splice(i, 1); } }
+  del(o) { o.off = 1; for (const k of o.cells) { const a = this.m.get(k), i = a.indexOf(o); if (i >= 0) a.splice(i, 1); } }
   near(x, z, r, f) { const c = this.c; this.q++; for (let i = Math.floor((x - r) / c); i <= Math.floor((x + r) / c); i++) for (let j = Math.floor((z - r) / c); j <= Math.floor((z + r) / c); j++) { const a = this.m.get(this.key(i, j)); if (a) for (const o of a) if (o.q !== this.q) { o.q = this.q; f(o); } } }
   loc(o, x, z) { const dx = x - o.x, dz = z - o.z; return [o.c * dx - o.s * dz, o.s * dx + o.c * dz]; }
   /** ارتفاع الموطئ تحت نقطة */

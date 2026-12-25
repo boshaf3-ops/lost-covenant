@@ -39,3 +39,19 @@ export function wardrobe(M, o = {}) {
 }
 /** سلاح اللاعب المختار على ظهره أو خصره */
 export const gear = H => { const w = W0(); H.ih ? H.weapon('fist', '') : H.weapon(w.hand, w.sh); };
+// ——— محلات السوق: تعمل في المهمات وفي التجوّل ———
+export const SHOPS = { cloth: ['shirt', 'خيّاط السوق', ['fit']], spice: ['drop', 'صبّاغ السوق', ['col']], leather: ['sword', 'حدّاد السوق', ['wpn']] };
+export class Market {
+  constructor(M) { this.M = M; this.L = []; this.best = null; this.t = 0; this.on = 0; this.busy = 0; this.P = v(0, 0, 0); }
+  /** هل يقف بائع عند هذا المحل الآن؟ */
+  man(s) { return !!s.man && !s.man.gone && this.M.F.L.includes(s.man); }
+  /** المحلات المفتوحة في هذا المشهد: لا بيع في الإحرام، ولا والسوق خالٍ */
+  open() { const M = this.M; return M.H.ih ? [] : M.W.stalls.filter(s => SHOPS[s.k] && this.man(s)); }
+  tick(dt, tap) {
+    const { M } = this, { q, H, ui, roam: R } = M; this.best = null; if ((this.t -= dt) < 0) { this.t = .3; for (const s of this.L) s.mq = 0; const L = M.reg === 'room' || R.ms || q.ft && !q.ft.free ? [] : this.open(); for (const s of this.L) if (!L.includes(s)) ui.mark('sh' + s.x, null); this.L = L; }
+    if (!this.L.length) return; this.on = (M.city || q.free || q.tgt || q.it.some(i => i.mark && !i.d)) && !(this.E0 ||= M.E.post).fade ? 1 : 0; const bz = this.busy || q.lock > 0 || M.holo.on || q.cin || q.con || !this.on, ok = !bz && H.st === 'free' && !H.plat && !H.held && !R.hid; let b = 9;
+    for (const s of this.L) { const x = s.x + Math.sin(s.ry) * 1.7, z = s.z + Math.cos(s.ry) * 1.7, d = q.dist(x, z), n = 'sh' + s.x, own = d < 26 && M.city && q.it.some(i => i.sh === s); if (bz || own || d > 24) { ui.mark(n, null); continue; } ui.mark(n, this.P.set(x, q.y(x, z) + 2.6, z), M.E.cam, SHOPS[s.k][1] + (d > 7 ? ` • ${Math.round(d)} م` : ''), '#8fe9ff', 1); if (ok && d < 2.5 && d < b && Math.abs(H.p.y - q.y(x, z)) < 1.6) { b = d; this.best = { label: `ادخل: ${SHOPS[s.k][1]}`, s }; } }
+    if (b < 9 && !M.city) R.tip('shp', 'السوق مفتوح لك دائمًا: خيّاط للثياب، وصبّاغ للألوان، وحدّاد للسلاح', 8); if (this.best && !q.best && !(R.best && R.first) && tap('act')) this.go(this.best.s);
+  }
+  async go(s) { const M = this.M, H = M.H, R = M.roam, [, t, tabs] = SHOPS[s.k]; if (this.busy) return; if (R.lv > 0 && !R.gold) return R.say('shp', 'التاجر خائف! لن يبيع لمن يلاحقه الحرّاس', '★', 4); this.busy = 1; H.ry = s.ry; M.wl = 1; try { await wardrobe(M, { shop: 1, tabs, t }); } finally { M.wl = 0; this.busy = 0; } }
+}
