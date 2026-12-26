@@ -11,7 +11,7 @@ const HOW = {
   qaw: (k, l) => l < 2 ? `أمسك ${k('atk')} لتصوّب، ثم اتركه لترمي` : `أمسك ${k('def')} وأنت تصوّب لتقرّب الهدف`, jyb: (k, l) => `ارمِ بـ${k('thr')}`,
   igh: (k, l) => ['', `اقترب من خلفه بهدوء، ثم ${k('atk')}`, `من داخل القش: ${k('call')} للصفير، ثم ${k('atk')} حين يقترب`, `من فوق السطح: ${k('atk')} حين ترى السهم فوق رأسه`, `من فوق السطح: ${k('atk')} حين يمر حارسان معًا`][l]
 };
-const BTN = { atk: 'زر الضرب', jump: 'زر السهم', run: 'زر الركض', wpn: 'زر التبديل', def: 'زر الترس', thr: 'زر الرمي', act: 'زر اليد', call: 'زر الصفير' };
+const BTN = { atk: 'زر الضرب', jump: 'زر السهم', roll: 'زر الدحرجة', run: 'زر الركض', wpn: 'زر التبديل', def: 'زر الترس', thr: 'زر الرمي', act: 'زر اليد', call: 'زر الصفير' };
 // ——— خصم التدريب: مجسم ضوئي يميل مع الضربات ———
 class Dummy {
   constructor(M, c = COL.cy) { this.M = M; const g = this.g = new T.Group(), m = this.m = holoMat(c, { dt: 1, sol: .16 }), add = (q, y) => { const e = new T.Mesh(q, m); e.position.y = y || 0; e.renderOrder = 43; e.frustumCulled = false; this.b.add(e); }; this.b = new T.Group(); g.add(this.b); add(new T.LatheGeometry([[.001, 0], [.20, 0], [.21, .03], [.09, .07], [.075, .42], [.13, .86], [.155, 1.02], [.205, 1.30], [.19, 1.42], [.07, 1.50], [.058, 1.56]].map(p => new T.Vector2(...p)), 28)); add(new T.SphereGeometry(.118, 24, 16), 1.67); this.fc = new T.Group(); { const n = new T.Mesh(new T.ConeGeometry(.034, .11, 14), m); n.rotation.x = PI / 2; n.position.set(0, 1.66, .14); n.renderOrder = 43; n.frustumCulled = false; this.fc.add(n); this.b.add(this.fc); } M.E.scene.add(g); this.x = this.z = this.ry = 0; this.rx = this.rz = this.ux = this.uz = 0; this.dn = 0; this.fl = 0; }
@@ -66,7 +66,7 @@ const DEMO = {
   mun(D, l) {
     const { H } = D; const k = l === 3 ? 1.5 : 1.35; D.face(PI / 2 + .18, -k - .02); const d = D.dummy(0, 0); d.set(H.p.x + Math.sin(H.ry) * k, D.s.y, H.p.z + Math.cos(H.ry) * k); D.idle('Punch_Jab'); const c = { x: d.x, z: d.z }, w = () => D.snd('swing', { v: .4, rate: .9 }); let f = H.ry + PI; const at = () => Math.atan2(c.x - H.p.x, c.z - H.p.z), pun = big => () => { H.ry = at(); H.play(big ? 'Melee_Hook' : 'Punch_Cross', { fade: .07, sp: 1.15 }); H.upOff(); }, ht = big => () => { d.hit(H.ry, big ? 1.6 : 1); D.snd('punch', { v: .7 }); if (big) d.fall(H.ry); }, st = () => { D.idle('Punch_Jab'); H.ry = at(); };
     if (l <= 0) return seq([[.8, () => H.play('Roll', { fade: .06, sp: 1.6 })], [2.4, null]]);
-    if (l === 1) return seq([[.7, () => { w(); side(H, c, 1); }], [1.5, st], [1.9, () => { w(); side(H, c, -1); }], [2.7, st], [3.0, null]]);
+    if (l === 1) return seq([[.7, () => { w(); side(H, c, 1, 1); }], [1.5, st], [1.9, () => { w(); side(H, c, -1, 1); }], [2.7, st], [3.0, null]]);
     if (l === 3) return seq([[.8, () => { w(); const a = at(), x = c.x + Math.sin(a) * 1.3, z = c.z + Math.cos(a) * 1.3; H.upOff(); vault(H, { p1: { x, z }, y1: D.s.y, ry: a, q: { x: c.x, y: D.s.y, z: c.z } }); setTimeout(() => d.hit(a, 1.3), 140); }], [2.0, st], [2.3, pun(0)], [2.55, ht(0)], [3.2, st], [3.9, null]]);
     return seq([[.8, () => { w(); slip(H, c, 2.9); }], [1.36, st], [1.42, pun(l > 3)], [1.68, ht(l > 3)], [2.4, st], [2.9, () => d.up()], [3.8, null]]);
   },

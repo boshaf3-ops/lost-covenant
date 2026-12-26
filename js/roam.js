@@ -1,7 +1,7 @@
 // عين قريش: الضرب في أي مكان، وحرّاس قريش ونجوم الخطر، والمخابئ، وملصقات «مطلوب»، والصبي
 import { T, G, C, v, clamp, lerp, smooth, damp, angd, rng, Q, std } from './core.js';
 import { WPN, W0 } from './wear.js'; import { S, save } from './save.js'; import { svg } from './ui.js';
-import { veer, pace } from './folk.js'; import { Fight, Arrows, TY, Trail } from './fight.js'; import { coins } from './shop.js'; import { pick } from './life.js'; import { work, lvl, armed } from './grow.js'; import { Aim, bowL } from './aim.js'; import { Hide } from './hide.js'; import { Quiet } from './quiet.js';
+import { veer, pace } from './folk.js'; import { Fight, Arrows, TY, Trail } from './fight.js'; import { coins } from './shop.js'; import { pick } from './life.js'; import { work, lvl, armed } from './grow.js'; import { Aim, bowL } from './aim.js'; import { Hide } from './hide.js'; import { Quiet } from './quiet.js'; import { off } from './moves.js';
 const R = Math.random, rr = (a, b) => a + R() * (b - a), pk = a => a[Math.floor(R() * a.length)], hyp = Math.hypot, TAU = Math.PI * 2, wp = id => WPN.find(x => x.id === id) || WPN[0];
 const DX = [1, -1, 0, 0, 1, 1, -1, -1], DZ = [0, 0, 1, -1, 1, -1, 1, -1];
 /** خريطة ممرات للحرّاس: خلايا متر ونصف، تُبنى مرة لكل منطقة عند أول حاجة */
@@ -64,7 +64,7 @@ class Brawl extends Fight {
   ko(e) { const p = e.p, i = this.E.indexOf(e); this.tk.delete(e); if (i >= 0) this.E.splice(i, 1); if (this.tg === e) this.tg = null; this.st.ko++; this.stop(.17, .16); this.M.cam.kick(this.H.ry, 1.5); this.M.inp.rumble(1, .8, 190); this.snd('fall', { v: .8, at: [p.x, p.y, p.z], d0: 5, delay: .3 }); const g = e.gd; g.e = null; g.hp = null; p.grp = this.R.gr; p.base = 'Idle_Loop'; this.R.fell(g); this.R.crime('gko'); }
   fall() { if (this.dn) return; this.dn = 1; this.hp = 0; this.a = null; this.df = 0; this.tk.clear(); this.H.upOff(); this.stop(.5, .3); this.H.play('Hit_Knockback', { fade: .06, hold: true }); this.R.caught(); }
   input(dt, I, mv, tap) {
-    const { H, M } = this, inp = M.inp, R = this.R; if (inp.tap.jump) { /* خصم قريب: زر القفز للتفادي أولًا، والتسلق لمن يدفع نحو الجدار */ const nr = this.near(3.3), gp = H.gripAt(1.15), up = gp && (!nr || nr.st !== 'wind' && I.k > .5 && Math.abs(angd(Math.atan2(I.x, I.y), Math.atan2(-gp.g.nx, -gp.g.nz))) < .7); if (up || !gp && I.run && I.k > .5 && !this.E.some(e => this.g.dist(e.p.x, e.p.z) < 3.4)) { this.a = null; if (up) this.end(); return I; } } if (R.best && M.ui.md === 'pad') inp.tap.atk = 0; if (tap('wpn')) R.swap(); const o = super.input(dt, I, mv, tap); if (I.run && I.k > .6 && !this.a) { this.tg = null; H.look = null; } return o;
+    const { H, M } = this, inp = M.inp, R = this.R; if (inp.tap.jump && H.st === 'free' && H.gr) { /* أحجار قريبة: يتسلقها، إلا إذا كان يقفز نحو خصم أمامه */ const nr = this.near(2.5), sa = I.k > .3 ? Math.atan2(I.x, I.y) : H.ry, gp = H.gripAt(1.15, sa); if (gp && !(nr && lvl('mun') > 2 && I.k > .3 && Math.abs(angd(Math.atan2(nr.p.x - H.p.x, nr.p.z - H.p.z), sa)) < .75)) { H.ry = sa; this.a = null; this.rl = null; off(H); if (H.ov) H.stop(.07); this.end(); return I; } } if (R.best && M.ui.md === 'pad') inp.tap.atk = 0; if (tap('wpn')) R.swap(); const o = super.input(dt, I, mv, tap); if (I.run && I.k > .6 && !this.a) { this.tg = null; H.look = null; } return o;
   }
   update(dt) {
     super.update(dt); if (this.fin || this.busy || this.dn) return; const { H } = this; if (!this.E.length && this.hp > .995) this.M.ui.fight(null); for (const e of this.E.slice()) { const d = this.g.dist(e.p.x, e.p.z); if (d > 9 || Math.abs(H.p.y - e.p.y) > 2) this.drop(e); }
@@ -303,7 +303,7 @@ export class Roam {
     } this.best = b;
   }
   /** قبل المهمات: زر التفاعل لنا إذا كنا مطاردين أو لا يوجد تفاعل آخر */
-  pre(tap, mv) { this.xp = []; this.hs.mv = mv ? mv.k : 0; if (!this.live) { this.best = null; return; } if (this.hb || this.qt.on) for (const k of ['jump', 'crouch', 'mount', 'act', 'atk', 'wpn', 'thr', 'call', 'eat']) tap(k); if (this.hid && !this.qt.on && tap('jump')) this.out(); this.scan(); if (this.hid && this.qt.wh && tap('call')) this.qt.whistle(); const b = this.best; if (b && this.first && (b.q && tap('atk') || tap('act'))) b.f(); }
+  pre(tap, mv) { this.xp = []; this.hs.mv = mv ? mv.k : 0; if (!this.live) { this.best = null; return; } if (this.hb || this.qt.on) for (const k of ['jump', 'roll', 'crouch', 'mount', 'act', 'atk', 'wpn', 'thr', 'call', 'eat']) tap(k); if (this.hid && !this.qt.on && (tap('jump') || tap('roll'))) this.out(); this.scan(); if (this.hid && this.qt.wh && tap('call')) this.qt.whistle(); const b = this.best; if (b && this.first && (b.q && tap('atk') || tap('act'))) b.f(); }
   get first() { const b = this.best, q = this.q; return !!b && (this.hid || b.q || !q.best || this.lv >= 2 && !this.gold || !b.h); }
   // ——— ملصقات «مطلوب» ———
   posters() {

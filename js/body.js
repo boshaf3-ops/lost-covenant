@@ -25,11 +25,11 @@ export class Body {
   /** اتجاه الجسم والزخم والسرعة: الرأس والصدر يسبقان، ثم الورك، ثم يتبعهما الزخم */
   steer(dt, tgt, want) {
     const H = this.H, hv = H.held && H.held.heavy, os = H.sp; let sp = os; const run = smooth(1, 7, sp), air = !H.gr; if (sp < .1) this.vd = H.ry;
-    let da = tgt > 0 ? angd(H.ry, want) : 0; if (Math.abs(da) > 2.3) { if (!this.td) this.td = Math.sign(da) || 1; if (Math.sign(da) !== this.td) da += this.td * 2 * PI; } else this.td = 0; const ad = Math.abs(da);
+    const tn = tgt > 0 ? H.tn = null : H.tn; if (tn != null) want = tn; const on = tgt > 0 || tn != null; let da = on ? angd(H.ry, want) : 0; if (tn != null && Math.abs(da) < .02 && Math.abs(this.rv) < .25) H.tn = null; if (Math.abs(da) > 2.3) { if (!this.td) this.td = Math.sign(da) || 1; if (Math.sign(da) !== this.td) da += this.td * 2 * PI; } else this.td = 0; const ad = Math.abs(da);
     if (!this.pl && tgt > 0 && sp > 3.2 && ad > 2 && !air && !H.plat) { this.pl = { t: 0, s: sp, i: this.fore(), n: 0 }; H.on.plant && H.on.plant(sp); }
     if (this.pl) { const p = this.pl; p.t += dt; if (sp < 1.15 || p.t > .6 || ad < .9 || air) this.pl = null; }
     const pl = !!this.pl, k = (pl ? lerp(16, 95, smooth(4.4, 1.7, sp)) : hv ? 30 : lerp(125, 46, run)) * (air ? .45 : 1), z = pl ? .95 : lerp(.92, .8, run), wm = hv ? 3.4 : lerp(9.5, 5.6, run), m = dt > .02 ? 2 : 1, h = dt / m;
-    for (let i = 0; i < m; i++) { this.rv += (tgt > 0 ? k * da - 2 * z * Math.sqrt(k) * this.rv : -15 * this.rv) * h; this.rv = clamp(this.rv, -wm, wm); H.ry += this.rv * h; da -= this.rv * h; }
+    for (let i = 0; i < m; i++) { this.rv += (on ? k * da - 2 * z * Math.sqrt(k) * this.rv : -15 * this.rv) * h; this.rv = clamp(this.rv, -wm, wm); H.ry += this.rv * h; da -= this.rv * h; }
     if (tgt > 0) tgt *= (1 - clamp(this.slp, 0, .9) * .28) * (sp < 1 ? lerp(1, .10, smooth(.7, 2.2, ad)) : lerp(1, .42, smooth(.45, 1.9, ad))); if (pl) tgt = 0;
     const ac = air ? 7 : hv ? 3.2 : tgt > sp ? (sp < 1.5 ? 11 : sp < 4.4 ? 8.6 : 4.8) : pl ? 19 : tgt > 0 ? 10 : sp > 5 ? 14 : 16; sp += clamp(tgt - sp, -ac * dt, ac * dt); if (tgt === 0 && sp < .07) sp = 0; H.sp = sp;
     const dv = angd(this.vd, H.ry), lim = (air ? 11 : 25) / Math.max(.45, sp); let r = clamp(dv * lerp(20, 12, run), -lim, lim); if (pl) r *= .12; this.vd += r * dt; const dd = angd(this.vd, H.ry); if (!pl && Math.abs(dd) > .7) this.vd = H.ry - Math.sign(dd) * .7;
@@ -79,7 +79,7 @@ export class Body {
   /** خطوات صغيرة في المكان: قدم تثبت وقدم تنتقل، بدل أن يدور الجسم كأنه تمثال */
   steps(dt) {
     const H = this.H, F = this.fl, pa = clamp(this.rv * .1, -.4, .4), c = Math.cos(pa), s = Math.sin(pa); let sw = 0;
-    for (let i = 0; i < 2; i++) { const f = F[i], D = this.D[i], x = D.x - H.p.x, z = D.z - H.p.z, X = H.p.x + x * c + z * s, Z = H.p.z - x * s + z * c, A = H.ry + pa; if (!f.on || Math.hypot(f.x - D.x, f.z - D.z) > .75) { f.on = 1; f.x = D.x; f.z = D.z; f.a = H.ry; f.t = 1; f.w = 0; f.q = 0; } if (f.t < 1) { f.t = Math.min(1, f.t + dt / f.d); const e = smooth(0, 1, f.t); f.x = lerp(f.x0, X, e); f.z = lerp(f.z0, Z, e); f.a = f.a0 + angd(f.a0, A) * e; f.w = Math.sin(PI * f.t) * f.h; sw += (i ? 1 : -1) * Math.sin(PI * f.t) * .032; if (f.t >= 1) { f.w = 0; f.q = 0; H.on.step && H.on.step(.8); } } else { f.e = Math.hypot(f.x - X, f.z - Z) + Math.abs(angd(f.a, A)) * .20; f.q = f.e > .05 ? (f.q || 0) + dt : 0; } }
+    for (let i = 0; i < 2; i++) { const f = F[i], D = this.D[i], x = D.x - H.p.x, z = D.z - H.p.z, X = H.p.x + x * c + z * s, Z = H.p.z - x * s + z * c, A = H.ry + pa; if (!f.on || Math.hypot(f.x - D.x, f.z - D.z) > .75) { f.on = 1; f.x = D.x; f.z = D.z; f.a = H.ry; f.t = 1; f.w = 0; f.q = 0; } if (f.t < 1) { f.t = Math.min(1, f.t + dt / f.d); const e = smooth(0, 1, f.t); f.x = lerp(f.x0, X, e); f.z = lerp(f.z0, Z, e); f.a = f.a0 + angd(f.a0, A) * e; f.w = Math.sin(PI * f.t) * f.h; sw += (i ? 1 : -1) * Math.sin(PI * f.t) * .032; if (f.t >= 1) { f.w = 0; f.q = 0; f.e = 0; H.on.step && H.on.step(.8); } } else { f.e = Math.hypot(f.x - X, f.z - Z) + Math.abs(angd(f.a, A)) * .20; f.q = f.e > .05 ? (f.q || 0) + dt : 0; } }
     this.sway = damp(this.sway, sw, 14, dt); if (F[0].t >= 1 && F[1].t >= 1) { const i = F[0].e > F[1].e ? 0 : 1, f = F[i]; if (f.e > .13 || f.q > .45) { f.t = 0; f.x0 = f.x; f.z0 = f.z; f.a0 = f.a; f.d = clamp(.32 - Math.abs(this.rv) * .02 - Math.max(0, f.e - .2) * .2, .15, .32); f.h = clamp(.035 + f.e * .12, .04, .09); } }
   }
 }

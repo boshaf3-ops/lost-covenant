@@ -8,7 +8,7 @@ export const zero = x => { x.rx = x.rz = x.dy = x.px = x.pz = x.py = x.sp = x.sr
 export function kick(H, o = {}) { H.mq = { k: 'kick', t: 0, d: .62, sp: o.sp || 1, w: 1, z: clamp((o.dist ?? 1.25) - .22, .62, .93), y: o.y ?? 1.0 }; H.bd.fl[1].on = 0; }
 /** خطوة سريعة على مسار P(u) → [x, z, ry]. L لكل قدم: [بداية، نهاية، موضعها على المسار، ارتفاعها] */
 export function dash(H, o) {
-  const b = H.bd; H.mq = { k: 'dash', t: 0, d: o.d, sp: 1, w: 1, P: o.P, L: o.L.map(a => a.map(s => ({ a: s[0], b: s[1], u: s[2], h: s[3] ?? .10 }))), sd: o.sd || 0, dip: o.dip ?? .15, ln: o.ln ?? .24, tw: o.tw || 0, ez: o.ez || 2 };
+  const b = H.bd; H.mq = { k: 'dash', t: 0, d: o.d, sp: 1, w: 1, P: o.P, L: o.L.map(a => a.map(s => ({ a: s[0], b: s[1], u: s[2], h: s[3] ?? .10 }))), sd: o.sd || 0, hp: o.hp || 0, dip: o.dip ?? .15, ln: o.ln ?? .24, tw: o.tw || 0, ez: o.ez || 2 };
   H.sp = 0; b.rv = 0; b.pl = null; b.vd = H.ry; b.lw = Math.max(b.lw, .55); for (const f of b.fl) f.on = 0;
 }
 /** القفز من فوق الخصم: t مكانه، وp1 موضع النزول خلفه */
@@ -30,7 +30,7 @@ export function pose(H, dt) {
     x.rx = (-.11 * e + .03 * c * (1 - e)) * w; x.sp = (-.34 * e + .16 * c * (1 - e)) * w; x.py = .50 * e * w; x.sy = (-.46 * e) * w; x.dy = (-.045 * c - .02 * e) * w; x.px = .055 * c * w; x.pz = (.10 * e - .03 * c) * w; x.rz = -.05 * c * w;
   } else if (q.k === 'dash') {
     const k = clamp(t / q.d), u = 1 - (1 - k) ** q.ez, A = q.P(u); if (!q.end) { H.shift(A[0] - H.p.x, A[1] - H.p.z); H.ry = A[2]; H.bd.vd = H.ry; H.bd.rv = 0; }
-    const s = bell(k * 1.12), l = bell(k * 1.35) - .5 * bell((k - .62) / .38); x.dy = -q.dip * s * w; x.rz = q.sd * q.ln * l * w; x.sr = -q.sd * q.ln * .7 * s * w; x.sp = .34 * s * w; x.sy = q.tw * s * w; if (q.rl) { const [c, n, m, g] = q.rl, j = smooth(0, .15, k) * (1 - smooth(.34, 1, k)) * m * w; x.rx = c * .17 * j; x.rz = -n * .20 * j; x.sp = (c < 0 ? .10 : -.16) * j; x.sr = -n * .20 * j; x.sy = g * .52 * j; x.py = g * .16 * j; x.ar = .62 * j; }
+    const s = bell(k * 1.12), l = bell(k * 1.35) - .5 * bell((k - .62) / .38); x.dy = (q.hp * bell((k - .10) / .74) - q.dip * (q.hp ? bell(k / .22) * .7 + bell((k - .74) / .26) : s)) * w; x.rz = q.sd * q.ln * l * w; x.sr = -q.sd * q.ln * .7 * s * w; x.sp = .34 * s * w; x.sy = q.tw * s * w; if (q.rl) { const [c, n, m, g] = q.rl, j = smooth(0, .15, k) * (1 - smooth(.34, 1, k)) * m * w; x.rx = c * .17 * j; x.rz = -n * .20 * j; x.sp = (c < 0 ? .10 : -.16) * j; x.sr = -n * .20 * j; x.sy = g * .52 * j; x.py = g * .16 * j; x.ar = .62 * j; }
   } else if (q.k === 'vault') {
     const k = clamp(t / .50), hz = clamp(t / .48), h = t < .24 ? 1.32 * Math.sin(PI / 2 * smooth(.02, .25, t)) : 1.32 * (1 - ((t - .24) / .27) ** 2); if (!q.end) {
       if (t < .52) { const y0 = lerp(q.a.y, q.y1, k); H.p.set(lerp(q.a.x, q.b.x, hz), y0 + Math.max(0, h), lerp(q.a.z, q.b.z, hz)); } if (t >= .40 && !q.n) { q.n = 1; H.play('NinjaJump_Land', { fade: .09, at: .03, sp: 1.35, to: .72, out: .16 }); } if (t >= .505 && H.fly) { H.p.set(q.b.x, q.y1, q.b.z); H.fly = 0; H.gr = true; H.vy = 0; H.air = 0; H.bd.land(6.5); H.on.land && H.on.land(5.2); }
@@ -65,7 +65,7 @@ export function bite(H, dt, w, f) {
 /** مسار حول نقطة c: من الزاوية a0 بمقدار da، ومن نصف القطر r0 إلى r1 مرورًا بـrm. الوجه نحوها */
 export const orbit = (c, a0, da, r0, r1, rm = 0) => u => { const a = a0 + da * u, r = lerp(r0, r1, u) + (rm ? (rm - (r0 + r1) / 2) * bell(u) : 0); return [c.x + Math.sin(a) * r, c.z + Math.cos(a) * r, a + PI]; };
 /** خطوة جانبية حول الخصم */
-export function side(H, c, s) { const dx = H.p.x - c.x, dz = H.p.z - c.z, d = Math.max(.6, hyp(dx, dz)), r = clamp(d, 1.3, 1.9), a = [[.26, .92, 1, .09]], b = [[0, .56, 1, .11]]; dash(H, { d: .36, sd: s, P: orbit(c, Math.atan2(dx, dz), s * clamp(1.75 / ((d + r) / 2), .6, 1.25), d, r), L: s > 0 ? [a, b] : [b, a] }); }
+export function side(H, c, s, hop) { const dx = H.p.x - c.x, dz = H.p.z - c.z, d = Math.max(.6, hyp(dx, dz)), r = clamp(d, 1.3, 1.9), a = hop ? [[.14, .84, 1, .34]] : [[.26, .92, 1, .09]], b = hop ? [[.04, .74, 1, .38]] : [[0, .56, 1, .11]]; dash(H, { d: hop ? .44 : .36, hp: hop ? .27 : 0, sd: s, P: orbit(c, Math.atan2(dx, dz), s * clamp(1.75 / ((d + r) / 2), .6, 1.25), d, r), L: s > 0 ? [a, b] : [b, a] }); }
 /** رجوع سريع إلى الخلف والوجه نحو الخصم */
 export function back(H, ry) { H.ry = ry; dash(H, { d: .34, dip: .12, P: line({ x: H.p.x, z: H.p.z }, ry, -Math.sin(ry) * 1.55, -Math.cos(ry) * 1.55), L: [[[.28, .95, 1, .07]], [[0, .60, 1, .10]]] }); }
 /** الالتفاف خلف الخصم: da مقدار القوس بإشارته */
