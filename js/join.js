@@ -1,11 +1,11 @@
 // المشاركة في الغزوات: السلاح المُعار، ووابل السهام، ونجدة الرفيق، وحلقة المكان الذي نحميه
-import { T, C, v, clamp, lerp, smooth } from './core.js'; import { W0, WPN } from './wear.js'; import { cut } from './vital.js'; import { Arrows, lv } from './fight.js'; import { coins } from './shop.js'; import { lay, put } from './holo.js';
+import { T, C, v, clamp, lerp, smooth } from './core.js'; import { W0, melee } from './wear.js'; import { cut } from './vital.js'; import { Arrows, lv } from './fight.js'; import { coins } from './shop.js'; import { lay, put } from './holo.js';
 const R = Math.random, rr = (a, b) => a + R() * (b - a), PI = Math.PI;
 /** سلاح اللاعب: سيفه إن كان يملك سيفًا، وإلا سيف وترس مُعاران */
-export const arm = () => { const w = W0(), own = w.wpn.some(x => x !== 'staff' && (WPN.find(y => y.id === x) || {}).cls === 'sword'); return { own, o: own ? { sh: w.sh || 'turs' } : { wpn: 'saif', sh: w.sh || 'turs' } }; };
+export const arm = () => { const w = W0(), id = melee(w), own = !!id && id !== 'staff'; return { own, id: own ? id : 'saif', o: own ? { sh: w.sh || 'turs' } : { wpn: 'saif', sh: w.sh || 'turs' } }; };
 /** مقاتل عادي يسلّم اللاعب سلاحه */
 export async function take(g, x, z, who, L, t) {
-  const a = arm(), p = g.npc('armA', x, z, 0, who, { in: 1 }); g.face(x, z); await g.talk(p, [...L, a.own ? 'سيفك معك. خذ مكانك بيننا!' : 'خذ هذا السيف وهذا الترس، وخذ مكانك بيننا!'], { t, l: 'انضمّ إليهم', r: 3.4 }); await g.M.kit; const H = g.H; H.weapon(a.o.wpn || [...W0().wpn].reverse().find(i => i !== 'staff' && WPN.find(y => y.id === i).cls === 'sword'), a.o.sh); H.draw(true); g.snd.play('unsheath', { v: .7 }); return p;
+  const a = arm(), p = g.npc('armA', x, z, 0, who, { in: 1 }); g.face(x, z); await g.talk(p, [...L, a.own ? `${a.id === 'rumh' ? 'رمحك' : 'سيفك'} معك. خذ مكانك بيننا!` : 'خذ هذا السيف وهذا الترس، وخذ مكانك بيننا!'], { t, l: 'انضمّ إليهم', r: 3.4 }); await g.M.kit; const H = g.H; H.weapon(a.id, a.o.sh); H.draw(true); g.snd.play('unsheath', { v: .7 }); return p;
 }
 /** وابل سهام: دوائر حمراء تسبق وصول السهام، والترس أو التدحرج ينجي منها */
 export class Rain {

@@ -51,9 +51,11 @@ export const WPN = [
   { id: 'saif', t: 'سيف المقاتل', d: 'سيف مستقيم معتدل', k: 'سيف', cost: 25, pw: 2, sp: 1, r: 2.0, cls: 'sword' },
   { id: 'yamani', t: 'السيف اليماني', d: 'من أجود السيوف عند العرب، سريع', k: 'سيف', cost: 60, pw: 2.5, sp: 1.15, r: 2.1, cls: 'sword' },
   { id: 'hindi', t: 'السيف المهنّد', d: 'من حديد الهند، ثقيل قوي', k: 'سيف', cost: 80, pw: 3.2, sp: .92, r: 2.2, cls: 'sword' },
-  { id: 'rumh', t: 'الرمح', d: 'يُرمى من بعيد', k: 'رمح', cost: 20, pw: 3, sp: .8, r: 2.6, cls: 'spear' },
+  { id: 'rumh', t: 'الرمح', d: 'ضرباته أبعد من السيف، ويُرمى ثم تأخذه من مكانه', k: 'رمح', cost: 20, pw: 2.2, sp: .94, r: 2.7, cls: 'spear' },
   { id: 'qaws', t: 'القوس العربي', d: 'مع جعبة سهام', k: 'قوس', cost: 30, pw: 2, sp: 1, r: 60, cls: 'bow' },
   { id: 'qaws2', t: 'قوس النبع', d: 'من خشب النبع، أبعد وأسرع', k: 'قوس', cost: 65, pw: 2.8, sp: 1.25, r: 80, cls: 'bow' }];
+/** سلاح القتال القريب مما يملكه: ما في يده إن صلح، ثم سيفه، ثم رمحه */
+export const melee = (w = W0(), id = w.hand) => { const c = i => (WPN.find(x => x.id === i) || {}).cls; return /sword|spear/.test(c(id)) && w.wpn.includes(id) ? id : [...w.wpn].reverse().find(x => c(x) === 'sword' && x !== 'staff') || (w.wpn.includes('rumh') ? 'rumh' : ''); };
 export const SHD = [{ id: 'turs', t: 'ترس جلد', d: 'يصد أغلب الضربات', cost: 18, def: .7 }, { id: 'turs2', t: 'ترس الحديد', d: 'أثقل وأقوى', cost: 45, def: .95 }];
 const mats = {}; const mat = (k) => mats[k] = mats[k] || patch(new T.MeshStandardMaterial({ steel: { color: '#c9ced4', metalness: .95, roughness: .24 }, dark: { color: '#59606a', metalness: .9, roughness: .38 }, damas: { color: '#aeb6c0', metalness: .95, roughness: .3 }, brass: { color: '#c39a4c', metalness: .9, roughness: .34 }, gold: { color: '#dcae4a', metalness: .95, roughness: .26 }, wood: { color: '#7a5532', roughness: .72 }, dwood: { color: '#4a301c', roughness: .66 }, lea: { color: '#4a2f1d', roughness: .62 }, red: { color: '#6e1c1a', roughness: .6 }, str: { color: '#e9dfc6', roughness: .8 }, fea: { color: '#e6dfcd', roughness: .9, side: T.DoubleSide } }[k]), { key: 'wpn_' + k, wet: false }); mat.k = mats;
 const lathe = (P, n = 14) => new T.LatheGeometry(P.map(p => new T.Vector2(p[0], p[1])), n), M3 = (g, k) => { const m = new T.Mesh(g, mat(k)); m.castShadow = true; return m; };

@@ -156,8 +156,9 @@ body:not(.mmo):not(.hq) .tst{top:calc(max(120px,78px + var(--obh,0px)) + var(--s
 @media (max-width:460px){.r7{grid-template-columns:20px 88px 1fr;gap:5px;padding:2px 4px}.r7 b{font-size:12.5px}.nd7 button{width:26px;height:30px}.nd7 button+button{margin-right:5px}.nd7 button+button::before{right:-6px;width:7px}.nd7 em{font-size:12px}}
 .mn.in~.pt9{opacity:0}
 .ax{opacity:0;transition:opacity .16s}.ax.in{opacity:1}.ax.far circle{stroke:#9fb2bd;stroke-opacity:.6}.ax.far i{background:#9fb2bd}
-[data-m=touch].azm.rm:not(.fgt) .b.def{display:grid;right:calc(24px + 210px*var(--s) + var(--sr));left:auto;bottom:calc(92px*var(--s) + 30px + var(--sb));width:calc(46px*var(--s));height:calc(46px*var(--s))}
-[data-sc="1"][data-m=touch].azm.rm:not(.fgt) .b.def{right:auto;left:calc(24px + 210px*var(--s) + var(--sl))}
+[data-m=touch] .b.aim{display:none;right:calc(24px + 210px*var(--s) + var(--sr));bottom:calc(92px*var(--s) + 30px + var(--sb));width:calc(50px*var(--s));height:calc(50px*var(--s))}[data-m=touch].aimb.rm .b.aim,[data-m=touch].aimb.fgt .b.aim{display:grid}[data-m=touch].fgt:not(.fre) .b.aim{right:calc(186px*var(--s) + 18px + var(--sr));bottom:calc(30px + var(--sb))}
+[data-sc="1"][data-m=touch] .b.aim{right:auto;left:calc(24px + 210px*var(--s) + var(--sl))}[data-sc="1"][data-m=touch].fgt:not(.fre) .b.aim{left:calc(186px*var(--s) + 18px + var(--sl))}
+.mk.spr i{left:-20px;top:-20px;width:40px;height:40px;transform:none;border:0;background:none;box-shadow:none;color:#ff4633;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 7px #ff2a1a);animation:spl 1.15s ease-in-out infinite}.mk.spr svg{width:100%;height:100%;stroke-width:2.3}.mk.spr b{top:21px;color:#ffc4ba}.mk.spr.o i{background:#3a0805d9;box-shadow:inset 0 0 0 2px #ff4633;border-radius:50%;padding:7px;box-sizing:border-box}@keyframes spl{50%{transform:translateY(-5px) scale(1.12)}}
 .sup .j,.sup .jk{display:none}.sup .j.on{display:flex}.sup .jk.on{display:block}.sup .j svg{color:#d9cdb8}.sup .j svg+svg,.sup .j.kn svg{display:none}.sup .j.kn svg+svg{display:block;color:#dfe8ee}
 .inroom .sup .j.on,.inroom .sup .jk.on{display:none}
 [data-m=touch] .b.thr{display:none;right:calc(24px + 212px*var(--s) + var(--sr));bottom:calc(28px + 34px*var(--s) + var(--sb));width:calc(48px*var(--s));height:calc(48px*var(--s))}

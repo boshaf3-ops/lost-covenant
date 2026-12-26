@@ -8,10 +8,10 @@ const HOW = {
   qab: (k, l) => l === 3 ? 'الرفسة تدفع الخصم بعيدًا، وقد تُسقطه.' : `كرّر ${k('atk')} لتكمل السلسلة`,
   mun: (k, l) => ['', `في القتال: ${k('jump')} مع اتجاه اليمين أو اليسار`, `${k('atk')} في لحظة وصول ضربة الخصم`, `${k('jump')} مع الاتجاه نحو الخصم القريب`, 'اضرب بعد المناورة مباشرة'][l],
   sif: (k, l) => l === 1 ? `اشترِ سيفًا من محل الأسلحة في السوق، وبدّل سلاحك بـ${k('wpn')}` : `كرّر ${k('atk')} لتكمل السلسلة`,
-  qaw: (k, l) => l < 2 ? `أمسك ${k('atk')} لتصوّب، ثم اتركه لترمي` : `أمسك ${k('def')} وأنت تصوّب لتقرّب الهدف`, jyb: (k, l) => `ارمِ بـ${k('thr')}`,
+  qaw: k => `${k('aim')} يرفع القوس أو الرمح، ثم أمسك ${k('atk')} ليشحن واتركه`, jyb: (k, l) => `ارمِ بـ${k('thr')}`,
   igh: (k, l) => ['', `اقترب من خلفه بهدوء، ثم ${k('atk')}`, `من داخل القش: ${k('call')} للصفير، ثم ${k('atk')} حين يقترب`, `من فوق السطح: ${k('atk')} حين ترى السهم فوق رأسه`, `من فوق السطح: ${k('atk')} حين يمر حارسان معًا`][l]
 };
-const BTN = { atk: 'زر الضرب', jump: 'زر السهم', roll: 'زر الدحرجة', run: 'زر الركض', wpn: 'زر التبديل', def: 'زر الترس', thr: 'زر الرمي', act: 'زر اليد', call: 'زر الصفير' };
+const BTN = { atk: 'زر الضرب', jump: 'زر السهم', roll: 'زر الدحرجة', run: 'زر الركض', wpn: 'زر التبديل', def: 'زر الترس', thr: 'زر الرمي', aim: 'زر التصويب', act: 'زر اليد', call: 'زر الصفير' };
 // ——— خصم التدريب: مجسم ضوئي يميل مع الضربات ———
 class Dummy {
   constructor(M, c = COL.cy) { this.M = M; const g = this.g = new T.Group(), m = this.m = holoMat(c, { dt: 1, sol: .16 }), add = (q, y) => { const e = new T.Mesh(q, m); e.position.y = y || 0; e.renderOrder = 43; e.frustumCulled = false; this.b.add(e); }; this.b = new T.Group(); g.add(this.b); add(new T.LatheGeometry([[.001, 0], [.20, 0], [.21, .03], [.09, .07], [.075, .42], [.13, .86], [.155, 1.02], [.205, 1.30], [.19, 1.42], [.07, 1.50], [.058, 1.56]].map(p => new T.Vector2(...p)), 28)); add(new T.SphereGeometry(.118, 24, 16), 1.67); this.fc = new T.Group(); { const n = new T.Mesh(new T.ConeGeometry(.034, .11, 14), m); n.rotation.x = PI / 2; n.position.set(0, 1.66, .14); n.renderOrder = 43; n.frustumCulled = false; this.fc.add(n); this.b.add(this.fc); } M.E.scene.add(g); this.x = this.z = this.ry = 0; this.rx = this.rz = this.ux = this.uz = 0; this.dn = 0; this.fl = 0; }
