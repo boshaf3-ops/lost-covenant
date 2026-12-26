@@ -8,7 +8,7 @@ export class Spring {
   kick(u) { this.u += u; } set(x = 0) { this.x = x; this.u = 0; }
 }
 /** حركات تملك الجسم كله، فلا نميّلها ولا نثبّت قدميها */
-const OWN = /^(Roll|Climb|Lay|Death|Swim|Ride|Sit|Driving|Slide|Hit_Knock|Fixing|Push|PickUp|Farm|Tree)/;
+const OWN = /^(Roll|M_(Roll|St|Leap|Jump|Land|Fall|Slip|Up|Back|Trip|Pull|Mount)|Climb|Lay|Death|Swim|Ride|Sit|Driving|Slide|Hit_Knock|Fixing|Push|PickUp|Farm|Tree)/;
 export class Body {
   constructor(H) {
     this.H = H; this.rv = 0; this.vd = 0; this.slp = 0; this.pl = null; this.pw = 0; this.lw = 0; this.td = 0; this.sway = 0; this.own = 1;

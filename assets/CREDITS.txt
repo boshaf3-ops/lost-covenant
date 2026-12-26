@@ -34,6 +34,10 @@
     المجموعات المستعملة: SWOOSHES، FIRE، FIREWORKS، MAGIC، BELLS، DESIGNED، METAL، ROCKS، EXPLOSIONS (قُصّت ومُزجت من جديد)
   الأذان: "The Adhan - Muslim Call to Prayer - Aaqib Azeez" (رفعه Atcovi) — CC0 — Wikimedia Commons
 
+حركات الجري والمشي والقفز والدحرجة واللكم والسقوط (مأخوذة من تسجيلات أناس حقيقيين، ثم عُدّلت ورُكّبت على شخصيات اللعبة)
+  CMU Graphics Lab Motion Capture Database — http://mocap.cs.cmu.edu
+  The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
 الخرائط
   Natural Earth — ملكية عامة — https://www.naturalearthdata.com
   خرائط المناطق مرسومة داخل اللعبة. أسماء أحياء مكة من «أخبار مكة» للأزرقي، وأسماء أحياء المدينة من «وفاء الوفاء» للسمهودي (نصوص OpenITI والمكتبة الشاملة).

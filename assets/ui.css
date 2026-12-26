@@ -102,6 +102,7 @@ kbd{display:inline-block;min-width:24px;padding:1px 7px;margin:0 3px;border:1px 
 .mm b{display:block;margin:9px -20px 0;font-weight:600;font-size:12.5px;line-height:1.4;color:#ffe9bf;text-shadow:0 1px 3px #000,0 0 8px #000,0 0 2px #000}
 .mm u{position:absolute;top:calc(var(--mm) - 24px);left:-3px;text-decoration:none;z-index:2;font-size:12px}.mm i{display:none}.mm.no{display:none}
 .mm.hot canvas{box-shadow:0 0 0 1.5px #2c0703,0 0 0 4.5px #ff3b2b,0 0 0 6px #2c0703,0 0 24px #ff3b2b99}
+.mm canvas{transition:box-shadow .35s}.mm.sus canvas{box-shadow:0 0 0 1.5px #2c1d03,0 0 0 4.5px #ffd23f,0 0 0 6px #2c1d03,0 0 20px #ffd23f80}
 .mm.off{pointer-events:none}.mm.off canvas,.mm.off b,.mm.off u,.mm.off:before{display:none}
 [data-m=touch] .mm.off{width:42px;height:42px;pointer-events:auto}[data-m=touch] .mm.off i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#04161fa8;border:1px solid #8fe9ff77;color:#d8f6ff}.mm.off svg{width:23px;height:23px}
 .obj .wh{display:flex;align-items:center;gap:4px;font-style:normal;font-size:12.5px;line-height:1.5;color:#ffd9a0;animation:whi .5s}.obj .wh b{font-weight:500}.obj .wh svg{flex:none;width:15px;height:15px;color:var(--go)}@keyframes whi{0%{opacity:0}}

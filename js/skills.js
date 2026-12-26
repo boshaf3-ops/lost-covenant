@@ -1,6 +1,6 @@
 // لوحة نقاط التطوير: الفروع ومراحلها، وساري يعرض المهارة المختارة أمام اللاعب والزمن متوقف
 import { T, G, v, clamp, lerp, smooth, damp, angd } from './core.js';
-import { S, save } from './save.js'; import { RV, UP, GR, lvl, pts, can, price, buy, nq } from './grow.js'; import { svg, HEX } from './ui.js'; import { holoMat, COL } from './holo.js'; import { CB, Trail } from './fight.js'; import { WPN, W0 } from './wear.js'; import { kick, side, slip, vault, off, reel } from './moves.js'; import { BOW } from './aim.js';
+import { S, save } from './save.js'; import { RV, UP, GR, lvl, pts, can, price, buy, nq } from './grow.js'; import { svg, HEX } from './ui.js'; import { holoMat, COL } from './holo.js'; import { CB, Trail, pace } from './fight.js'; import { WPN, W0 } from './wear.js'; import { kick, side, slip, vault, off, reel } from './moves.js'; import { BOW } from './aim.js';
 const $ = (t, c, p, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; if (p) p.append(e); return e; }, PI = Math.PI;
 /** كيف يستعمل اللاعب كل مرحلة. k اسم الزر على جهازه */
 const HOW = {
@@ -33,9 +33,9 @@ class Demo {
   dummy(rel, d, c) { const a = this.a + rel, D = new Dummy(this.M, c); D.set(this.x + Math.sin(a) * d, this.s.y, this.z + Math.cos(a) * d, a + PI); this.D.push(D); return D; }
   arm(id) { const H = this.H; if (id === 'fist') { H.weapon('fist', ''); return; } H.weapon(id, ''); H.draw(true); if (H.fit === 'mod' && H.wp && H.wp.m) H.wp.m.visible = true; }
   sword() { const w = W0().wpn.filter(x => (WPN.find(q => q.id === x) || {}).cls === 'sword' && x !== 'staff'); return w[w.length - 1] || 'saif'; }
-  idle(n) { this.H.upper(n, { loop: 1, freeze: n === 'Punch_Jab', at: 0 }); }
+  idle(n) { const f = n === 'Punch_Jab'; this.H.gd = f ? 'M_Guard' : n === 'Sword_Idle' ? n : 0; this.H.upper(f ? 'M_GuardW' : n, { loop: 1 }); }
   set(id, l) {
-    if (!this.ok) return; const { H, M } = this; for (const d of this.D) d.end(); this.D = []; this.wipe(); off(H); H.mq = null; H.stop(0); H.upOff(); H.crouch = false; H.slk = 0; H.bt = null; H.rv = 7.2; this.run = 0; this.f = null; this.bar = null; this.tr.L.length = 0; this.face(.45); this.arm('fist'); const mk = DEMO[id]; this.f = mk ? mk(this, l) : null;
+    if (!this.ok) return; const { H, M } = this; for (const d of this.D) d.end(); this.D = []; this.wipe(); off(H); H.mq = null; H.stop(0); H.upOff(); H.gd = 0; H.crouch = false; H.slk = 0; H.bt = null; H.rv = 7.2; this.run = 0; this.f = null; this.bar = null; this.tr.L.length = 0; this.face(.45); this.arm('fist'); const mk = DEMO[id]; this.f = mk ? mk(this, l) : null;
   }
   snd(n, o) { this.M.snd.play(n, o); }
   /** أشياء العرض المؤقتة: سهم أو حجر أو خنجر */
@@ -47,13 +47,13 @@ class Demo {
   /** سلسلة ضربات كما في القتال نفسه */
   combo(c, w, onHit, rest = 1.15) {
     const { H } = this; let k = 0, a = null, t = .55; return dt => {
-      if (!a) { t -= dt; if (t > 0) return; const s = c.L[k], fs = w === 'fist', W = WPN.find(x => x.id === w); a = { s, t: 0, sp: s.k ? 1.05 : (W ? W.sp : 1.1) * (s.sp || 1.08) * (c.sp || 1), h: 0, sw: 0 }; if (s.k) { if (H.ov) H.stop(.08); this.idle(fs ? 'Punch_Jab' : 'Sword_Idle'); kick(H, { sp: a.sp, dist: 1.2 }); } else { H.play(s.c, { fade: .07, sp: a.sp, hold: true }); H.upOff(); } }
-      const s = a.s; a.t += dt * a.sp; if (!a.sw && a.t > s.h - .14) { a.sw = 1; this.snd(w === 'fist' || s.k ? 'swing' : 'swish', { v: .4, rate: s.k ? .85 : w === 'fist' ? 1.2 : 1 }); } if (w !== 'fist' && !s.k && a.t > s.h * .35 && a.t < s.h + .13) { const m = H.wp && H.wp.m; if (m) this.tr.add(m.localToWorld(v(0, .18, 0)), m.localToWorld(v(0, m.tip || .9, 0))); } if (!a.h && a.t >= s.h) { a.h = 1; onHit(s); }
-      if (a.t >= s.e + (s.k ? .1 : 0)) { k++; a = null; t = 0; if (k >= c.L.length) { k = 0; t = rest + (c.p || .3); if (s.r) { H.play(s.r, { fade: .06, out: .2 }); H.ov.soft = true; } else H.stop(.25); this.idle(w === 'fist' ? 'Punch_Jab' : 'Sword_Idle'); } }
+      if (!a) { t -= dt; if (t > 0) return; const s = c.L[k], fs = w === 'fist', W = WPN.find(x => x.id === w); a = { s, t: s.at || 0, sp: s.v || (W ? W.sp : 1.1) * (s.sp || 1.08) * (c.sp || 1), h: 0, sw: 0 }; H.play(s.c, { fade: .08, at: s.at || 0, sp: a.sp, hold: true }); H.upOff(); }
+      const s = a.s, vk = a.sp * pace(s, a.t); a.t += dt * vk; if (H.ov && H.ov.n === s.c) H.ov.a.timeScale = vk; if (!a.sw && a.t > s.h - .14) { a.sw = 1; this.snd(w === 'fist' || s.k ? 'swing' : 'swish', { v: .4, rate: s.k ? .85 : w === 'fist' ? 1.2 : 1 }); } if (w !== 'fist' && !s.k && a.t > s.h * .35 && a.t < s.h + .13) { const m = H.wp && H.wp.m; if (m) this.tr.add(m.localToWorld(v(0, .18, 0)), m.localToWorld(v(0, m.tip || .9, 0))); } if (!a.h && a.t >= s.h) { a.h = 1; onHit(s); }
+      if (a.t >= s.e) { k++; a = null; t = 0; if (k >= c.L.length) { k = 0; t = rest + (c.p || .3); if (s.r) { H.play(s.r, { fade: .06, out: .2 }); H.ov.soft = true; } else H.stop(.25); this.idle(w === 'fist' ? 'Punch_Jab' : 'Sword_Idle'); } }
     };
   }
   end() {
-    if (!this.ok) return; const { H, M, s } = this; for (const d of this.D) d.end(); this.wipe(); this.tr.end(); off(H); H.mq = null; H.bt = null; H.upOff(); H.stop(0); H.slk = s.sk; H.rv = s.rv; H.place(s.x, s.z, s.ry, s.y); H.crouch = s.cr; H.weapon('fist', ''); if (s.w) { H.weapon(s.w.id, s.w.sh); H.draw(s.w.on); } M.cam.free(); M.cam.yaw = s.yaw; M.cam.pit = s.pit; H.update(1 / 60, { x: 0, y: 0, k: 0, run: false }); M.cam.hard = 1;
+    if (!this.ok) return; const { H, M, s } = this; for (const d of this.D) d.end(); this.wipe(); this.tr.end(); off(H); H.mq = null; H.bt = null; H.gd = 0; H.upOff(); H.stop(0); H.slk = s.sk; H.rv = s.rv; H.place(s.x, s.z, s.ry, s.y); H.crouch = s.cr; H.weapon('fist', ''); if (s.w) { H.weapon(s.w.id, s.w.sh); H.draw(s.w.on); } M.cam.free(); M.cam.yaw = s.yaw; M.cam.pit = s.pit; H.update(1 / 60, { x: 0, y: 0, k: 0, run: false }); M.cam.hard = 1;
   }
 }
 /** تتابع أحداث في أوقاتها، ثم يعاد. [[ثانية، دالة]…]، والأخير طول الدورة */

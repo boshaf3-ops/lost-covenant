@@ -55,6 +55,10 @@ export function limbs(H) {
     L.c.getWorldQuaternion(q1); p.lerp(L.c.getWorldPosition(w1), 1 - w); H.leg(L, p, w3.set(-.15, .55, .9).applyQuaternion(H.r.quaternion).clone(), g); H.r.getWorldQuaternion(q2).multiply(new T.Quaternion().setFromEuler(e1.set(lerp(-.15, -1.18, q.e), .1, 0))); q1.slerp(q2, g); L.c.parent.getWorldQuaternion(q2); L.c.quaternion.copy(q2.invert().multiply(q1)); L.a.updateMatrixWorld(true);
   } else if (q.k === 'vault' && q.q) { const k = bell((t - .07) / .20) * w, p = q.q; if (k > .02) for (let i = 0; i < 2; i++) { const A = H.arms[i], s = i ? -1 : 1, r = q.r0; w2.set(p.x + Math.cos(r) * .19 * s, p.y + 1.44 * (p.s || 1), p.z - Math.sin(r) * .19 * s); H.leg(A, A.c.getWorldPosition(w1).lerp(w2, smooth(0, 1, k)).clone(), null, 1); } }
 }
+/** يدفع بيده وكتفه من صدمه وهو يركض. s: 1 يسار، -1 يمين */
+export function shove(H, dt) {
+  const q = H.sv, u = (q.t += dt) / .46; if (u >= 1) { H.sv = null; return; } const A = H.arms[q.s > 0 ? 0 : 1], k = smooth(0, .3, u) * smooth(1, .5, u), p = q.p, s = Math.sin(H.ry), c = Math.cos(H.ry); w2.set(p.x - s * .1, H.p.y + 1.32, p.z - c * .1); A.a.getWorldPosition(w3); w2.sub(w3); const l = w2.length() || 1; w2.multiplyScalar(Math.min(.52, l) / l).add(w3); H.leg(A, A.c.getWorldPosition(w1).lerp(w2, k).clone(), null, 1);
+}
 /** منهك وواقف: يداه فوق ركبتيه يلتقط أنفاسه */
 export function pant(H, k) { const e = smooth(0, 1, k), s = Math.sin(H.ry), c = Math.cos(H.ry); for (let i = 0; i < 2; i++) { const A = H.arms[i], L = H.legs[i]; L.b.getWorldPosition(w2).lerp(L.a.getWorldPosition(w3), .24); w2.x += s * .06; w2.z += c * .06; w2.y += .06; H.leg(A, A.c.getWorldPosition(w1).lerp(w2, e).clone(), null, 1); } }
 /** لقمة أو شربة باليد اليسرى: من الجيب إلى الفم. dt = 0 يبدؤها، وf تُنادى عندما تصل إلى الفم */
