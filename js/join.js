@@ -1,5 +1,5 @@
 // المشاركة في الغزوات: السلاح المُعار، ووابل السهام، ونجدة الرفيق، وحلقة المكان الذي نحميه
-import { T, C, v, clamp, lerp, smooth } from './core.js'; import { W0, melee } from './wear.js'; import { cut } from './vital.js'; import { Arrows, lv } from './fight.js'; import { coins } from './shop.js'; import { lay, put } from './holo.js';
+import { T, C, v, clamp, lerp, smooth } from './core.js'; import { W0, melee } from './wear.js'; import { cut } from './vital.js'; import { Arrows, lv } from './fight.js'; import { coins, wage } from './shop.js'; import { lay, put } from './holo.js';
 const R = Math.random, rr = (a, b) => a + R() * (b - a), PI = Math.PI;
 /** سلاح اللاعب: سيفه إن كان يملك سيفًا، وإلا سيف وترس مُعاران */
 export const arm = () => { const w = W0(), id = melee(w), own = !!id && id !== 'staff'; return { own, id: own ? id : 'saif', o: own ? { sh: w.sh || 'turs' } : { wpn: 'saif', sh: w.sh || 'turs' } }; };
@@ -41,7 +41,7 @@ export function path(g, P, col = [2.4, .5, .2], w = 1.5) {
 /** من يستسلم يُمسك ثم يُترك ليعود إلى بيته آمنًا. L: ما يقوله اللاعب */
 export function capture(g, L) { const st = { n: 0 }; st.cap = (e, f, mine) => { const free = () => { if (f.E.includes(e)) { e.st = 'flee'; e.t = 0; } }; if (!mine || g.auto) { g.wait(1.6).then(free).catch(() => { }); return; } const it = g.add({ p: e.p, r: 2.9, hy: 2.1, label: 'أمسكه', nm: 'استسلم', c: '#8fffb0', nd: 40, side: 1, f: async () => { g.del(it); e.st = 'held'; await g.act('use', { x: e.p.x, z: e.p.z, sec: .9 }); st.n++; g.snd.ui('snap', st.n); g.say(L[(st.n - 1) % L.length], 'أنت'); await g.wait(.6); free(); } }); }; return st; }
 /** مكافأة المشاركة: دراهم ووسام بحسب الثبات وقلّة الإصابات */
-export function won(g, r) { if (g.auto || r.auto) return; const h = (r.got || 0) + (r.arw || 0) + (r.rid || 0), n = 10 + Math.min(10, r.ko || 0) + (r.aid ? 5 : 0) + (h <= 2 ? 10 : 0); coins(g.M, n); if (h <= 2) g.toast('ثابت! لم يصبك إلا القليل: +10', '⛨'); if (r.aid) g.toast('نجدة الرفيق: +5', '♥'); }
+export function won(g, r) { if (g.auto || r.auto) return; const h = (r.got || 0) + (r.arw || 0) + (r.rid || 0), n = 10 + Math.min(10, r.ko || 0) + (r.aid ? 5 : 0) + (h <= 2 ? 10 : 0); coins(g.M, wage(n)); if (h <= 2) g.toast(`ثابت! لم يصبك إلا القليل: +${wage(10)}`, '⛨'); if (r.aid) g.toast(`نجدة الرفيق: +${wage(5)}`, '♥'); }
 /** اشتباكات صغيرة حول ساحة اللاعب لتبدو المعركة حيّة من كل جهة */
 export function around(g, w, L, sec = 400) { const b = w.ar = (w.ar || 0) + 1; L.forEach(([x, z, n = 8, d = 0], i) => { const s = `x${b}_${i}`, y = `y${b}_${i}`, c = Math.cos(d), k = Math.sin(d); w.add({ side: s, k: 'armA', n, fix: 1, x: x + k * 2.4, z: z + c * 2.4, ry: d + PI, cols: Math.ceil(n / 2), gap: 2.1, mess: 1.6 }); w.add({ side: y, k: 'armB', n, fix: 1, x: x - k * 2.4, z: z - c * 2.4, ry: d, cols: Math.ceil(n / 2), gap: 2.1, mess: 1.6 }); w.fight(s, y, sec, 0, .12); }); return { over(x, z) { L.forEach((_, i) => { w.flee(`y${b}_${i}`, x, z, 6); w.cheer(`x${b}_${i}`, 9); }); } }; }
 /** لافتة معلّقة فوق مكان، بخيط ينزل إلى الأرض (للّقطات العلوية) */

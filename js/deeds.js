@@ -1,7 +1,7 @@
 // مهام حيّة داخل القصة: إنقاذ، وعمل، وسباق مع الوقت
 import { T, G, v, clamp, lerp, smooth, damp, std } from './core.js';
 import { S, save } from './save.js'; import { PROPS } from './quest.js';
-import { beat } from './mini.js'; import { coins } from './shop.js'; import { work } from './grow.js';
+import { beat } from './mini.js'; import { coins, wage } from './shop.js'; import { work } from './grow.js';
 import { JOB, CALL, CT, spot, clock, multi, follow, lift, grip, blaze, hadith } from './life.js';
 const R = Math.random, rr = (a, b) => a + R() * (b - a), W4 = 14; let mk = 0;
 Object.assign(PROPS, {
@@ -12,7 +12,7 @@ Object.assign(PROPS, {
   tpost: b => { b.tube([[0, -.25, 0], [0, 1.22, 0]], .036, 7, { lay: W4, tint: '#5a4330' }); b.lathe(0, 1.18, 0, [[.03, 0], [.14, .09], [.16, .20], [.13, .20], [.10, .10], [0, .08]], 12, { lay: 16, tint: '#3a3632' }); }
 });
 /** مكافأة مهمة داخل القصة: دراهم وقيمة تُحفظ في الأرشيف */
-export function paid(g, t, val, q, a = 3, b = 9) { const L = S.life ||= {}; L.val ||= {}; L.n ||= 0; g.title(q > .92 ? 'ممتاز!' : q > .58 ? 'أحسنت!' : 'تمت المهمة', `${t}  •  ${val}`, 3); g.snd.ui('win'); coins(g.M, Math.max(1, Math.round(lerp(a, b, clamp(q)))), t); work(g.M, t, t); L.val[val] = (L.val[val] || 0) + 1; L.n++; save(); return q; }
+export function paid(g, t, val, q, a = 3, b = 9) { const L = S.life ||= {}; L.val ||= {}; L.n ||= 0; g.title(q > .92 ? 'ممتاز!' : q > .58 ? 'أحسنت!' : 'تمت المهمة', `${t}  •  ${val}`, 3); g.snd.ui('win'); coins(g.M, Math.max(1, wage(lerp(a, b, clamp(q)))), t); work(g.M, t, t); L.val[val] = (L.val[val] || 0) + 1; L.n++; save(); return q; }
 /** عمل أو نداء من أعمال المدينة، داخل القصة. c مواقع بديلة، s كلام بديل، w [شكل، اسم]، p شخص موجود */
 export async function duty(g, k, o = {}) {
   const { M } = g, u = CALL[k], J = { ...(u || JOB[k]), ...o }, c = { ...(CT[M.reg] || {}), rate: .012, ...(o.c || {}) }, rid = g.rid; let q = .5;
