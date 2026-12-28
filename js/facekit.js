@@ -203,17 +203,18 @@ export function beardGeo(T, src, c) {
 
 // ————————————————— غطاء الراس والثياب —————————————————
 const ROBES = { robe: 1, thobe: 1, qamis: 1, bisht: 2, cape: 2, rida: 2, izar: 1, izarh: 1 };
-// الأزياء الفخمة التي غطاؤها نازل على الجبهة أصلًا لا تُشدّ
-const FITLOW = { fit_12: 0, fit_23: 0 };
-/** [نوع التشكيل، قوة النزول، طي الطرف] لقطعة اسمها tag، وhard للمعدن */
-export const pieceOf = (T, tag, hard) => { const fit = /^fit/.test(tag); return new T.Vector3(ROBES[tag] || 0, hard ? .5 : fit ? FITLOW[tag] ?? 1.45 : 1, fit ? 0 : 1); };
+// الأزياء الفخمة التي غطاؤها نازل على الجبهة أصلًا لا تُشدّ (أو تُشدّ قليلًا)، وإلا غطّى القماش العينين
+const FITLOW = { fit_12: 0, fit_23: 0, fit_06: .7, fit_33: .25, fit_34: .25, fit_36: .25 };
+/** [نوع التشكيل، قوة النزول، طي الطرف] لقطعة اسمها tag، وhard للمعدن: الخوذة عند الحاجب أصلًا فلا تنزل */
+export const pieceOf = (T, tag, hard) => { const fit = /^fit/.test(tag); return new T.Vector3(ROBES[tag] || 0, hard ? 0 : fit ? FITLOW[tag] ?? 1.45 : 1, fit ? 0 : 1); };
 const HW = `uniform vec4 uHw;uniform vec3 uRobe;uniform vec3 uPiece;
 vec3 hwear(vec3 p){
 if(p.y>1.66){vec3 o=p;float front=smoothstep(mix(.095,.035,uPiece.z),mix(.140,.11,uPiece.z),o.z)*(1.-smoothstep(.095,.155,abs(o.x)));
- p.x*=1.+.17*uHw.z*smoothstep(1.66,1.75,o.y);
+ p.x*=1.+.17*uHw.z*smoothstep(1.66,1.75,o.y)*(uPiece.z<.5&&uPiece.y<.5?.5:1.);
  float low=front*smoothstep(1.738,1.778,o.y)*(1.-smoothstep(1.855,1.925,o.y))*uPiece.y;p.y-=.042*uHw.x*low;
  float rim=front*smoothstep(1.792,1.862,o.y)*smoothstep(.128,.185,o.z)*uPiece.y*uPiece.z;p.y-=.082*uHw.y*rim;p.z+=.024*uHw.y*rim;
- float moved=o.y-p.y+abs(o.x)-abs(p.x);if(moved>.002){vec3 c0=vec3(0.,1.755,.066),q=(p-c0)/vec3(.082,.100,.104);float d=length(q),t=min(length((o-c0)/vec3(.082,.100,.104)),1.14-(1.14-d)*.35);if(d<t)p=mix(p,c0+(p-c0)*(t/max(d,.3)),smoothstep(.002,.012,moved));}}
+ float moved=o.y-p.y+abs(o.x)-abs(p.x);if(moved>.002){vec3 c0=vec3(0.,1.755,.066),q=(p-c0)/vec3(.082,.100,.104);float d=length(q),t=min(length((o-c0)/vec3(.082,.100,.104)),1.14-(1.14-d)*.35);if(d<t)p=mix(p,c0+(p-c0)*(t/max(d,.3)),smoothstep(.002,.012,moved));}
+ if(uPiece.z<.5){float e=(1.-smoothstep(.022,.045,abs(o.y-1.733)))*(1.-smoothstep(.022,.045,abs(o.z-.040)));p.x=sign(o.x)*mix(abs(p.x),max(abs(p.x),min(abs(o.x),.097)),e);}}
 if(uPiece.x>.5&&p.y<1.02){float t=smoothstep(1.02,.62,p.y);
  if(uPiece.x<1.5){p.y=max(.05,p.y-(1.02-p.y)*.24*uRobe.x);p.x*=1.+.22*uRobe.y*t;p.z=.02+(p.z-.02)*(1.+.22*uRobe.y*t);}}
 if(uPiece.x>1.5&&p.y<1.30){p.y=max(.05,p.y-(1.30-p.y)*.28*uRobe.z);float t=smoothstep(1.02,.62,p.y);p.x*=1.+.18*uRobe.y*t;}
