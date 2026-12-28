@@ -13,7 +13,7 @@ export const clothFx = (tag, sw, hard) => ({ u: { ...sw.u, uHw: U0().uHw, uRobe:
 /** يبدّل شعر المجسم القديم بخصل بالقصّة المختارة */
 export function hair(mesh, skin, head, sw) {
   const hi = mesh.skeleton.bones.indexOf(head); if (hi < 0 || !skin) return;
-  const m = new T.MeshStandardMaterial({ color: HAIRS[CFG.hair] ?? HAIRS.black, roughness: .62, vertexColors: true, side: T.DoubleSide, name: 'strand' });
+  const m = new T.MeshStandardMaterial({ color: HAIRS[CFG.hair] ?? HAIRS.black, roughness: .92, vertexColors: true, side: T.DoubleSide, name: 'strand' });
   patch(m, { key: 'hstrand', wet: false, u: { ...sw.u, ...U0() }, v: s => sw.v(vertex('scalp')(s)), f: s => sw.f(fragment('scalp')(s)) });
   const q = new T.SkinnedMesh(hairGeo(T, skin.geometry, hi, CFG), m); q.name = 'strands'; q.frustumCulled = false; q.layers.mask = mesh.layers.mask; mesh.add(q); q.bind(mesh.skeleton, mesh.bindMatrix);
   mesh.geometry.setDrawRange(0, 0); mesh.castShadow = false;
