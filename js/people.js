@@ -3,7 +3,7 @@ import { T, G, C, V3, v, clamp, lerp, angd, patch, keyed, rng, Q } from './core.
 const qx = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
 const qr = (q, p) => { const [x, y, z, w] = q, a = 2 * (y * p[2] - z * p[1]), b = 2 * (z * p[0] - x * p[2]), c = 2 * (x * p[1] - y * p[0]); return [p[0] + w * a + y * c - z * b, p[1] + w * b + z * a - x * c, p[2] + w * c + x * b - y * a]; };
 /** حركات الدواب وحدود سرعاتها بالمتر في الثانية */
-const GAIT = { horse: [[2.5, 'Walk_Loop'], [5.5, 'Trot_Loop'], [8.5, 'Canter_Loop'], [99, 'Run_Loop']], camel: [[2.6, 'Walk_Loop'], [99, 'Run_Loop']], sheep: [[1.4, 'Walk_Loop'], [99, 'Run_Loop']], cow: [[99, 'Walk_Loop']] }, GT = /^(Walk|Trot|Canter|Run)_/, FT = /^M_(Walk|Jog|Run)/, M4 = new T.Matrix4();
+const GAIT = { horse: [[2.5, 'Walk_Loop'], [5.5, 'Trot_Loop'], [8.5, 'Canter_Loop'], [99, 'Run_Loop']], camel: [[2.6, 'Walk_Loop'], [99, 'Run_Loop']], sheep: [[1.4, 'Walk_Loop'], [99, 'Run_Loop']], cow: [[99, 'Walk_Loop']], eleph: [[1.9, 'Walk_Loop'], [99, 'Run_Loop']] }, GT = /^(Walk|Trot|Canter|Run)_/, FT = /^M_(Walk|Jog|Run)/, M4 = new T.Matrix4();
 /** مشيات الناس وحدود سرعاتها: تمشٍّ، ثم خطوة واسعة، ثم هرولة، ثم ركض */
 const FOOT = { man: [[1.36, 'M_Walk2'], [2.3, 'M_Walk'], [3.5, 'M_Jog2'], [4.7, 'M_Jog'], [99, 'M_Run']], child: [[1.5, 'M_Walk2'], [2.2, 'M_Jog2'], [99, 'M_Jog']], woman: [[2.3, 'M_Walk2'], [99, 'Jog_Fwd_Loop']] };
 export function readBin(buf) {
@@ -22,6 +22,24 @@ mat4 bM(float f,float j){float y=(f+.5)/uBS.y;float x=j*3.;vec4 a=texture2D(uBon
 mat4 sk(float f){${lod < 3 ? 'mat4 m=bM(f,ji.x)*jw.x;if(jw.y>.001)m+=bM(f,ji.y)*jw.y;if(jw.z>.001)m+=bM(f,ji.z)*jw.z;if(jw.w>.001)m+=bM(f,ji.w)*jw.w;return m;' : 'float s=jw.x+jw.y;mat4 m=bM(f,ji.x)*(jw.x/s);if(jw.y>.001)m+=bM(f,ji.y)*(jw.y/s);return m;'}}
 mat4 skA(){mat4 m=sk(iA.x);${lod < 3 ? 'if(iA.z>.001){mat4 n=sk(iA.y);m=m*(1.-iA.z)+n*iA.z;}' : ''}return m;}
 vec3 rY(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}${sw === 2 ? TLT : sw ? SWY : ''}`;
+/** وقفة الدعاء: هي الوقفة الهادئة نفسها، واليدان أمام الصدر والكفّان إلى السماء — تُبنى مرة واحدة عند التحميل */
+export function dua(h) {
+  const nb = h.bones.length, B = n => h.bones.indexOf(n), [, o0, n, du] = h.clips.find(c => c[0] === 'Idle_Loop'), N = h.b.trs.length / 3, ext = (a, m) => { const r = new a.constructor(a.length + m); r.set(a); return r; }, q = ext(h.b.quat, n * nb * 4), t = ext(h.b.trs, n * 3); q.copyWithin(N * nb * 4, o0 * nb * 4, (o0 + n) * nb * 4); t.copyWithin(N * 3, o0 * 3, (o0 + n) * 3);
+  const Qn = T.Quaternion, H = j => v(...h.head[j]), fr = (d, a) => { const x = d.clone().normalize(), z = x.clone().cross(a).normalize(); return new Qn().setFromRotationMatrix(new T.Matrix4().makeBasis(x, z.clone().cross(x), z)); }, ax = (a, r) => new Qn().setFromAxisAngle(a, r), ud = (a, b) => a.multiply(b.conjugate()), chest = B('spine_03'), X = v(1, 0, 0);
+  const A = [['l', 1], ['r', -1]].map(([k, s]) => { const u = B('upperarm_' + k), e = B('lowerarm_' + k), w = B('hand_' + k), d0 = H(e).sub(H(u)), e0 = H(w).sub(H(e)), a0 = d0.clone().cross(e0); return { s, u, e, w, L1: d0.length(), L2: e0.length(), U0: fr(d0, a0), E0: fr(e0, a0), W0: fr(v(s * .36, -.56, .74), v(-.03 * s, .82, .57)) }; });
+  for (let f = 0; f < n; f++) {
+    const G = [], P = [], w = Math.sin(f / (n - 1) * Math.PI * 2), I = j => ((N + f) * nb + j) * 4, put = (j, a) => { a.normalize(); const k = I(j); q[k] = a.x * 32767; q[k + 1] = a.y * 32767; q[k + 2] = a.z * 32767; q[k + 3] = a.w * 32767; return a; };
+    for (let j = 0; j < nb; j++) {
+      const p = h.parent[j], k = I(j), m = A.find(a => a.u === j || a.e === j || a.w === j); let l = new Qn(q[k], q[k + 1], q[k + 2], q[k + 3]).normalize();
+      P[j] = p < 0 ? H(j) : (j === 1 ? v(t[(N + f) * 3], t[(N + f) * 3 + 1], t[(N + f) * 3 + 2]) : H(j).sub(H(p))).applyQuaternion(G[p]).add(P[p]);
+      if (/^(neck|head)/.test(h.bones[j])) l = put(j, ax(X, -.13 - .012 * w).multiply(l));
+      if (m) { const s = m.s; if (m.u === j) { const W = v(s * .088, 1.262 + .009 * w, .292).add(P[chest]).sub(H(chest)), d = W.clone().sub(P[j]), D = d.length(), a = (m.L1 ** 2 - m.L2 ** 2 + D * D) / (2 * D); d.normalize(); const pl = v(s * .62, -1, -.1); pl.addScaledVector(d, -pl.dot(d)).normalize(); const E = P[j].clone().addScaledVector(d, a).addScaledVector(pl, Math.sqrt(Math.max(0, m.L1 ** 2 - a * a))); m.d1 = E.clone().sub(P[j]); m.e1 = W.sub(E); m.a1 = m.d1.clone().cross(m.e1); }
+        const g = m.u === j ? ud(fr(m.d1, m.a1), m.U0.clone()) : m.e === j ? ax(m.e1.clone().normalize(), -s * .25).multiply(ud(fr(m.e1, m.a1), m.E0.clone())) : ud(fr(v(-s * .16, .62, .77), v(s, .12, .1)), m.W0.clone()); l = put(j, G[p].clone().conjugate().multiply(g)); }
+      G[j] = p < 0 ? l : G[p].clone().multiply(l);
+    }
+  }
+  h.b.quat = q; h.b.trs = t; h.clips.push(['Dua_Loop', N, n, du]); return h;
+}
 export class Herd {
   /** bin: ملف النوع، atlas: خامة الوجه، max: أقصى عدد */
   constructor(E, h, atlas, max, o = {}) {
@@ -80,7 +98,7 @@ export class Herd {
   update(dt, cam, fr) {
     this.fn = (this.fn || 0) + 1; const L = this.L, cx = cam.position.x, cy = cam.position.y, cz = cam.position.z, fq = Q.level ? 1 : .6, px = 2 * Math.tan(cam.fov * Math.PI / 360) / (this.E.H || 800), N3 = L.length > 3, /* الدرجة تتبدل حين يصير الفرق أصغر من نصف بكسل */ d0 = Math.min((this.o.d0 || 15) * fq, (N3 ? .0055 : .009) / px), dx1 = (this.o.d1 || 46) * fq, d1 = N3 ? Math.min(dx1, .0138 / px) : dx1, d2 = N3 ? Math.max(dx1, .038 / px) : 1e9, S = this._s || (this._s = new T.Sphere()); for (const l of L) l.n = 0;
     for (const p of this.list) {
-      p.t += dt * p.sp; if (p.clamp && p.t > p.clamp) p.t = p.clamp; if (p.rm) this.walkRm(p, dt); if (p.k > 0) { p.k -= dt / p.fd; p.t2 += dt * p.sp * (p.syn || 1); } if (p.hid > 0) { p.hid -= dt; continue; } if (!p.vis) continue; const dx = p.x - cx, dy = p.y - cy, dz = p.z - cz, d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (p.far && d > p.far) continue; S.center.set(p.x, p.y + 1 * p.s, p.z); S.radius = (this.o.rad || 1.6) * p.s + (d < 40 ? 3 : 0); if (!fr.intersectsSphere(S)) continue;
+      p.t += dt * p.sp; if (p.clamp && p.t > p.clamp) p.t = p.clamp; if (p.rm) this.walkRm(p, dt); if (p.k > 0) { p.k -= dt / p.fd; p.t2 += dt * p.sp * (p.syn || 1); } if (p.hid > 0) { p.hid -= dt; continue; } if (!p.vis) continue; const dx = p.x - cx, dy = p.y - cy, dz = p.z - cz, d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (p.far && d > p.far || d !== d) continue; S.center.set(p.x, p.y + 1 * p.s, p.z); S.radius = (this.o.rad || 1.6) * p.s + (d < 40 ? 3 : 0); if (!fr.intersectsSphere(S)) continue;
       let li = d < d0 * p.s ? 0 : d < d1 * p.s ? 1 : d < d2 * p.s ? 2 : 3; if (li === 0 && L[0].n >= L[0].cap) li = 1; const l = L[li]; if (l.n >= l.cap) continue; const k = l.n++ * 4, c = this.clip[p.clip] || this.clip[Object.keys(this.clip)[0]], f = this.frame(c, p.t); l.A[k] = p.x; l.A[k + 1] = p.y; l.A[k + 2] = p.z; l.A[k + 3] = p.ry; l.B[k] = c.o + f; if (p.k > 0 && this.clip[p.c2]) { const c2 = this.clip[p.c2]; l.B[k + 1] = c2.o + this.frame(c2, p.t2); l.B[k + 2] = p.k; } else l.B[k + 2] = 0; l.D[k] = p.row; l.D[k + 1] = this.rn && !p.rn && (p.mask & this.rn[0]) ? p.mask | this.rn[1] : p.mask; l.D[k + 2] = p.s; l.D[k + 3] = p.look; if (l.C) { const C = l.C; if (this.o.animal) { C[k] = p.pitch || 0; C[k + 1] = p.roll || 0; C[k + 2] = p.bend || 0; C[k + 3] = p.nk || 0; } else if (d < 42) { const b = this.sway(p, dt); C[k] = b[4] + (p.ln || 0); C[k + 1] = b[5]; C[k + 2] = b[6]; C[k + 3] = b[7]; } else C[k] = C[k + 1] = C[k + 2] = C[k + 3] = 0; }
     }
     for (const l of L) { l.g.instanceCount = l.n; if (l.n) { l.iP.clearUpdateRanges(); l.iP.addUpdateRange(0, l.n * 4); l.iP.needsUpdate = true; l.iA.clearUpdateRanges(); l.iA.addUpdateRange(0, l.n * 4); l.iA.needsUpdate = true; l.iB.clearUpdateRanges(); l.iB.addUpdateRange(0, l.n * 4); l.iB.needsUpdate = true; if (l.iC) { l.iC.clearUpdateRanges(); l.iC.addUpdateRange(0, l.n * 4); l.iC.needsUpdate = true; } } l.me.visible = l.n > 0; }

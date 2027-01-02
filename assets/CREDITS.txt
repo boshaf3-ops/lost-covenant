@@ -22,6 +22,7 @@
   "Rigged Mid Poly Horse" — antemeossa — https://sketchfab.com/3d-models/rigged-mid-poly-horse-fea999c1d8d64eb4a9c2bb1fac1e7d83
   "cow" — rocket95 — https://sketchfab.com/3d-models/cow-dfa314a5b6bb4ec6b3fdbdc2ab59cbad
   "Sheep" — hendrikReyneke — https://sketchfab.com/3d-models/sheep-67abff7459f34afca11e3effab62c761
+  "Elephant" — hendrikReyneke — https://sketchfab.com/3d-models/elephant-64bced0aa85b4723bc398ea579b21350 (عُدّل الشكل والخامة، وأضيفت العظام والحركات والعتاد)
 
 الخامات
   Poly Haven — CC0 — https://polyhaven.com
@@ -32,6 +33,8 @@
   أصوات دخول الشعار، وبطاقة الاسم: SSE Library (Sunset Editorial / USC School of Cinematic Arts) — CC0 1.0 — Internet Archive
     https://archive.org/details/SSE_Library_SWOOSHES
     المجموعات المستعملة: SWOOSHES، FIRE، FIREWORKS، MAGIC، BELLS، DESIGNED، METAL، ROCKS، EXPLOSIONS (قُصّت ومُزجت من جديد)
+  أصوات مقدمة عام الفيل (الفيل، الجيش، الطيور، الحجارة، التشويش): SSE Library نفسها — CC0 1.0 — Internet Archive
+    المجموعات المستعملة: ANIMALS، CREATURES، CROWDS، COMMUNICATIONS، BIRDS، ROCKS، DESIGNED، EXPLOSIONS (قُصّت ومُزجت من جديد)
   الأذان: "The Adhan - Muslim Call to Prayer - Aaqib Azeez" (رفعه Atcovi) — CC0 — Wikimedia Commons
 
 حركات الجري والمشي والقفز والدحرجة واللكم والسقوط (مأخوذة من تسجيلات أناس حقيقيين، ثم عُدّلت ورُكّبت على شخصيات اللعبة)

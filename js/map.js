@@ -35,7 +35,7 @@ export class WorldMap {
     this.me = $('div', 'mm', M.ui.r, '<canvas></canvas><b></b><u></u><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 4L3.5 6.5v13.5L9 17.5l6 2.5 5.5-2.5V4L15 6.5zM9 4v13.5M15 6.5V20"/></svg></i>'); M.ui.mmE = this.me; this.mc = this.me.querySelector('canvas'); this.mx = this.mc.getContext('2d'); this.mb = this.me.querySelector('b'); this.mu = this.me.querySelector('u'); const op = e => { e.preventDefault(); e.stopPropagation(); M.ui.first && M.ui.first(); M.openMap(); }; this.me.addEventListener('touchstart', op, { passive: false }); this.me.addEventListener('mousedown', op); addEventListener('resize', () => { this.mw = 0; if (this.on) setTimeout(() => this.on && this.size(), 60); });
   }
   // ——— تجهيز الرقعة ———
-  get ok() { const M = this.M; return !!M.reg && M.reg !== 'room' && !!M.W.ground && !M.title; }
+  get ok() { const M = this.M; return !!M.reg && M.reg !== 'room' && !!M.W.ground && !M.title && !M.filQ; }
   reset() { this.sh = this.fl = this.fg = null; this.way = null; this.rt = null; this.rd = 0; this.ot = null; this.M.ui.mark('way', null); this.M.ui.place(''); this.M.snd.warm('map', 'fold'); }
   get small() { return Math.min(innerWidth, innerHeight) < 560; }
   make() { if (this.sh) return this.sh; const s = this.small; return this.sh = new Sheet(this.M.W, { px: s ? 1250 : 1900, lo: s ? 720 : 1000, ...sheetOf(this.M) }); }

@@ -8,15 +8,16 @@ export function rng(s = 1) { let a = s >>> 0; const f = () => { a = a + 0x6D2B79
 export const v = (x = 0, y = 0, z = 0) => new V3(x, y, z);
 // متغيرات مشتركة
 const U = x => ({ value: x });
-export const G = { uTime: U(0), uSunDir: U(v(0, 1, 0)), uSunCol: U(new C(1, 1, 1)), uZen: U(new C(.2, .4, .8)), uHor: U(new C(.8, .85, .9)), uBand: U(new C(1, .6, .3)), uGlow: U(new C(1, .8, .5)), uFogDen: U(.001), uFogH: U(.02), uFogMul: U(new C(1, 1, 1)), uCamW: U(new T.Matrix4()), uWet: U(0), uWind: U(new T.Vector4(1, 0, .4, 0)), uScan: U(new T.Vector4(0, 0, 0, -1)), uNight: U(0), uSeason: U(0), uNoise: U(null), uCloud: U(0), uCenter: U(new T.Vector4(0, 0, 9999, 0)), uFlash: U(0), uFrost: U(0), uDust: U(0) };
+export const G = { uTime: U(0), uSunDir: U(v(0, 1, 0)), uSunCol: U(new C(1, 1, 1)), uZen: U(new C(.2, .4, .8)), uHor: U(new C(.8, .85, .9)), uBand: U(new C(1, .6, .3)), uGlow: U(new C(1, .8, .5)), uFogDen: U(.001), uFogH: U(.02), uFogMul: U(new C(1, 1, 1)), uCamW: U(new T.Matrix4()), uWet: U(0), uWind: U(new T.Vector4(1, 0, .4, 0)), uScan: U(new T.Vector4(0, 0, 0, -1)), uNight: U(0), uSeason: U(0), uNoise: U(null), uCloud: U(0), uCenter: U(new T.Vector4(0, 0, 9999, 0)), uFlash: U(0), uFrost: U(0), uDust: U(0), uGap: U(new T.Vector4(0, 0, 40, 0)) };
 // ضباب جوي بارتفاع + توهج الشمس + نبضة المسح + حد عالم الهولوجرام
-export const SKYF = `uniform vec3 uSunDir,uSunCol,uZen,uHor,uBand,uGlow,uFogMul;uniform float uFogDen,uFogH,uTime,uNight,uFlash,uDust;uniform vec4 uScan,uCenter;
+export const SKYF = `uniform vec3 uSunDir,uSunCol,uZen,uHor,uBand,uGlow,uFogMul;uniform float uFogDen,uFogH,uTime,uNight,uFlash,uDust;uniform vec4 uScan,uCenter,uGap;
 vec3 skyBase(vec3 r){float y=max(r.y,0.);float s=max(dot(r,uSunDir),0.);float az=dot(normalize(r.xz+1e-5),normalize(uSunDir.xz+1e-5))*.5+.5;vec3 c=mix(uHor,uZen,1.-exp(-y*2.9));c=mix(c,uBand,exp(-y*7.5)*(.12+.88*az*az*az));c+=uGlow*(pow(s,5.)*.16+pow(s,40.)*.35)*(1.-uDust*.5);return c;}`;
 T.ShaderChunk.fog_pars_vertex = `#ifdef USE_FOG\nvarying vec3 vFW;uniform mat4 uCamW;\n#endif`;
 T.ShaderChunk.fog_vertex = `#ifdef USE_FOG\nvFW=(uCamW*mvPosition).xyz;\n#endif`;
 T.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG\nvarying vec3 vFW;${SKYF}\n#endif`;
 T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
-{vec3 V=vFW-cameraPosition;float d=length(V);vec3 rd=V/max(d,1e-4);float a=uFogDen*exp(-max(cameraPosition.y,-20.)*uFogH);float ry=rd.y*uFogH;float od=abs(ry)>1e-5?a*(1.-exp(-d*ry))/ry:a*d;float f=1.-exp(-max(od,0.));vec3 fr=normalize(vec3(rd.x,max(rd.y,0.)*.35+.015,rd.z));gl_FragColor.rgb=mix(gl_FragColor.rgb,skyBase(fr)*uFogMul,clamp(f,0.,1.));
+{if(uGap.w>.002){vec3 gn=normalize(cross(dFdx(vFW),dFdy(vFW)));float gp=uGap.w*smoothstep(uGap.z,uGap.z*.38,distance(vFW.xz-uSunDir.xz*(max(vFW.y,0.)/max(uSunDir.y,.2)),uGap.xy));gl_FragColor.rgb*=1.+gp*vec3(1.9,1.5,.95)*(.35+1.5*max(dot(gn,uSunDir),0.));}
+vec3 V=vFW-cameraPosition;float d=length(V);vec3 rd=V/max(d,1e-4);float a=uFogDen*exp(-max(cameraPosition.y,-20.)*uFogH);float ry=rd.y*uFogH;float od=abs(ry)>1e-5?a*(1.-exp(-d*ry))/ry:a*d;float f=1.-exp(-max(od,0.));vec3 fr=normalize(vec3(rd.x,max(rd.y,0.)*.35+.015,rd.z));gl_FragColor.rgb=mix(gl_FragColor.rgb,skyBase(fr)*uFogMul,clamp(f,0.,1.));
 if(uScan.w>0.){float sd=distance(vFW.xz,uScan.xz);float w=smoothstep(uScan.w-9.,uScan.w,sd)*step(sd,uScan.w);float g=smoothstep(.93,1.,max(abs(fract(vFW.x*.5)-.5),abs(fract(vFW.z*.5)-.5))*2.);gl_FragColor.rgb+=vec3(.1,.85,1.)*(w*w*.5+w*g*1.2)*smoothstep(90.,40.,uScan.w);}
 if(uCenter.w>.01){float eb=abs(distance(vFW.xz,uCenter.xy)-uCenter.z);float k=smoothstep(2.6,0.,eb);if(k>0.){vec2 q=abs(fract(vFW.xz*.5)-.5);float ln=smoothstep(.40,.5,max(q.x,q.y));gl_FragColor.rgb+=vec3(.08,.75,1.)*(k*k*.55+k*ln*.9)*uCenter.w;}}}
 #endif`;
@@ -70,7 +71,7 @@ vec3 q=V(u).rgb;if(o!=vec2(0.)){q.r=V(u+o).r;q.b=V(u-o).b;}return q;
 void main(){vec2 u=vUv;vec2 c=u-.5;float r2=dot(c,c);
 if(heat>0.){float h=texture2D(uNoise,vec2(u.x*3.,u.y*5.-uTime*.35)).g-.5;u.x+=h*heat*.006*smoothstep(.75,.35,u.y)*smoothstep(.05,.3,u.y);}
 if(rain>0.){vec3 n=texture2D(uNoise,u*vec2(1.6,1.)).rgb;vec2 g=u*vec2(9.,5.);vec2 id=floor(g);float rn=fract(sin(dot(id,vec2(12.7,78.2)))*4375.5);float tt=fract(uTime*(.12+rn*.15)+rn);vec2 q=fract(g)-vec2(.2+rn*.6,.8-tt*.6);float dr=smoothstep(.09,.0,length(q*vec2(1.6,1.)))*step(.72,rn)*(1.-tt);u+=q*dr*.55*rain;}
-float gg=gl;if(gg>0.){float ln=floor(u.y*90.);float n=fract(sin(ln*91.7+floor(uTime*24.))*4375.);u.x+=(n-.5)*.09*gg*step(1.-gg*.8,n);vec2 bk=vec2(48.,27.)/(.2+gg);u=mix(u,(floor(u*bk)+.5)/bk,step(.65,gg)*.0+smoothstep(.55,1.,gg)*.85);}
+float gg=min(gl,1.),sn=clamp(gl-1.,0.,1.);if(gg>0.){float ln=floor(u.y*90.);float n=fract(sin(ln*91.7+floor(uTime*24.))*4375.);u.x+=(n-.5)*.09*gg*step(1.-gg*.8,n);vec2 bk=vec2(48.,27.)/(.2+gg);u=mix(u,(floor(u*bk)+.5)/bk,step(.65,gg)*.0+smoothstep(.55,1.,gg)*.85);}
 vec3 col;float ca=(.0012+gg*.018)*(.3+r2*4.);col=T(u,ca>.0008?c*ca:vec2(0.));
 if(blurE>0.){vec3 s=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785;s+=V(u+vec2(cos(a),sin(a))*px*9.*blurE).rgb;}col=mix(col,s/8.,smoothstep(.03,.22,r2)*blurE);}
 vec3 bm=texture2D(b,u).rgb;col+=bm*bl;
@@ -79,6 +80,7 @@ col*=ex*tint;col=aces(col*1.05);float l=dot(col,vec3(.2126,.7152,.0722));col=mix
 col*=1.-vig*smoothstep(.12,.62,r2);if(dk>0.)col*=pow(1.-dk*smoothstep(.10,.41,r2),2.2);
 if(frost>0.){vec3 n=texture2D(uNoise,u*vec2(2.4,1.5)).rgb;float e=smoothstep(.62-frost*.35,.95,sqrt(r2)*1.35+n.g*.35-n.b*.25);col=mix(col,vec3(.82,.91,1.),e*frost*.75);}
 if(holo>0.||gg>0.){float sl=.5+.5*sin(vUv.y/px.y*1.6);float h=max(holo,gg);col=mix(col,(vec3(l)*vec3(.25,.95,1.15)+vec3(0.,.02,.04))*(.82+.18*sl),h*.85);col+=vec3(.05,.5,.6)*h*.12*step(.996,fract(vUv.y*3.-uTime*.4));}
+if(sn>0.){float tk=floor(uTime*26.);vec2 q=floor(vUv/px*.5);float n=fract(sin(dot(q+tk*vec2(3.17,7.73),vec2(12.9898,78.233)))*43758.5453);float ln=fract(sin(floor(vUv.y*130.)*91.7+tk*13.1)*4375.5);float bd=.5+.5*sin(vUv.y*9.+uTime*5.)*sin(vUv.y*23.-uTime*3.1);float m=smoothstep(1.-sn*1.35,1.3-sn*1.35,n*.42+ln*.33+bd*.25);col=mix(col,vec3(.16+.46*n)*(.72+.38*bd)*vec3(.93,1.,1.05),m);}
 col+=flash;col=mix(col,fadeC,fade);col=mix(col*12.92,1.055*pow(max(col,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,col));if(cine>0.){float y=dot(col,vec3(.2126,.7152,.0722));vec3 sh=vec3(.90,1.0,1.12),hi=vec3(1.05,1.0,.94);vec3 g1=col*mix(sh,hi,smoothstep(.12,.72,y));g1=mix(g1,g1*g1*(3.-2.*g1),.20);float mx=max(g1.r,max(g1.g,g1.b)),mn=min(g1.r,min(g1.g,g1.b));g1=mix(vec3(dot(g1,vec3(.2126,.7152,.0722))),g1,1.+.10*(1.-(mx-mn)));col=mix(col,clamp(g1,0.,1.),cine);}col+=(fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*grain;gl_FragColor=vec4(col,1.);}`, { t: U(null), b: U(null), uNoise: G.uNoise, px: U(new T.Vector2()), uTime: G.uTime, ex: U(1), bl: U(.6), sat: U(1), con: U(1), vig: U(.3), gl: U(0), fade: U(0), rays: U(0), frost: U(0), heat: U(0), rain: U(0), grain: U(.03), holo: U(0), blurE: U(0), flash: U(0), dk: U(0), cine: U(1), tint: U(new C(1, 1, 1)), fadeC: U(new C(0, 0, 0)), sun: U(v()), us: this.us, um: this.um });
   }
   size(w, h) {
