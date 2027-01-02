@@ -223,7 +223,7 @@ function ask(g, t, max = 9) { const { M } = g, e = el('ask', `${M.ui.md === 'tou
 async function sura(g, X) {
   const { M, W, H } = g, E = X.el, h = W.host, y = W.ground.y(...AT.low), [x0, z0] = AT.low, U = X.su = g.auto ? null : new Sura(g), mid = () => W.flock.mid();
   await film(g, async f => {
-    const nx = async (n, t) => { U.hint(M.ui.md === 'touch' ? 'المس الشاشة للآية التالية' : `${M.ui.key('act')} الآية التالية`); let ok = 0, e = 0; g.press = () => { ok = 1; }; await f.to(g.until(dt => (e += dt) > n && ok || e > t)); g.press = null; U.hint(''); };
+    const nx = async (n, t) => { U.hint(M.ui.md === 'touch' ? 'المس الشاشة للآية التالية' : `${M.ui.key('act')} الآية التالية`); let ok = 0, e = 0; g.press = () => { ok = 1; }; await f.to(g.until(dt => (e += dt) > n + .5 && ok || e > t + .5)); g.press = null; U.hint(''); };
     amb(g, { wind: .25, host: .35, swarm: .55 }); f.shot({ p0: [x0 - 1.9, y + 1.7, z0 + 3.1], p: [x0 - 1.5, y + 1.65, z0 + 2.8], t: [x0 + .55, y + 1.0, z0 + .34], f: 42, d: 12, e: 0 }); await f.to(U.open()); await f.wait(3.2);
     // ألم تر كيف فعل ربك بأصحاب الفيل
     await f.to(U.ayah(1)); f.shot({ p0: [122, 12, -52], p: [127, 9, -47], t0: v(176, 2, -17), t: v(172, -1.5, -17), f0: 50, f: 46, d: 14, e: 0 }); await nx(2.6, 9);
